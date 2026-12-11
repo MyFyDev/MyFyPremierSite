@@ -180,17 +180,17 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
         <input type="hidden" name="_cc" value="derek@myfyusa.com">
         <input type="hidden" name="_template" value="table">
         <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="field"><label for="f-first">First Name</label><input id="f-first" type="text" name="First Name" autocomplete="given-name" required></div>
-        <div class="field"><label for="f-last">Last Name</label><input id="f-last" type="text" name="Last Name" autocomplete="family-name" required></div>
+        <div class="field"><label for="f-first">First Name <span class="req" aria-hidden="true">*</span></label><input id="f-first" type="text" name="First Name" autocomplete="given-name" required></div>
+        <div class="field"><label for="f-last">Last Name <span class="req" aria-hidden="true">*</span></label><input id="f-last" type="text" name="Last Name" autocomplete="family-name" required></div>
         <!-- Exactly 10 digits. The pattern accepts the separators people naturally type
              ((502) 498-4212, 502-498-4212, 502 498 4212, 5024984212) but no more and no
              fewer than 10 digits. site.js additionally strips non-digits while typing and
              auto-formats, so the pattern is the no-JS fallback rather than the only guard. -->
-        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" type="tel" name="Phone" autocomplete="tel" inputmode="tel" maxlength="14" pattern="\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}" title="Enter a 10-digit phone number, for example (502) 498-4212" required></div>
+        <div class="field"><label for="f-phone">Phone <span class="req" aria-hidden="true">*</span></label><input id="f-phone" type="tel" name="Phone" autocomplete="tel" inputmode="tel" maxlength="14" pattern="\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}" title="Enter a 10-digit phone number, for example (502) 498-4212" required></div>
         <!-- type="email" alone accepts "name@localhost" (no dot, no TLD). The pattern adds
              the dot-and-TLD requirement on top of the browser's own @ check. -->
-        <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}" title="Enter a valid email address, for example name@example.com" required></div>
-        <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="Message" required></textarea></div>
+        <div class="field"><label for="f-email">Email <span class="req" aria-hidden="true">*</span></label><input id="f-email" type="email" name="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}" title="Enter a valid email address, for example name@example.com" required></div>
+        <div class="field"><label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label><textarea id="f-msg" name="Message" required></textarea></div>
         <button class="btn btn-gold" type="submit">Request Private Consultation</button>
         <!-- Filled in by site.js once the request settles. Empty (and so silent to
              screen readers) until then. -->

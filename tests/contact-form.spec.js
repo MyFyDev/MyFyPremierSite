@@ -90,3 +90,17 @@ for (const outcome of outcomes) {
     }
   });
 }
+
+test('required fields carry an asterisk and the phone box shows the US flag', async ({ page }) => {
+  await page.goto('/contact-us.html');
+  const fields = page.locator('.contact-form .field');
+  for (const field of await fields.all()) {
+    const required = await field.locator('input, textarea').evaluate(el => el.required);
+    await expect(field.locator('label .req')).toHaveCount(required ? 1 : 0);
+  }
+  await expect(page.locator('.contact-form .req')).toHaveCount(5);
+  const flag = await page.getByLabel('Phone').evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(flag).toContain('flag-us.svg');
+  const response = await page.request.get('/assets/img/flag-us.svg');
+  expect(response.status()).toBe(200);
+});
