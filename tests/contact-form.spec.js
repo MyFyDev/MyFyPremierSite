@@ -4,11 +4,12 @@ import { test, expect } from '@playwright/test';
  * The contact form's submit button spins while the request is in flight and
  * stops when it settles -- however it settles.
  *
- * FormSubmit is always stubbed: a test run must never send a real enquiry.
+ * The endpoint is always stubbed here: a test run must never send a real
+ * enquiry. The endpoint itself is tested in contact-endpoint.spec.js.
  * Each stub holds its response until released, so the in-flight state can be
  * asserted without racing the network.
  */
-const ENDPOINT = '**/formsubmit.co/ajax/**';
+const ENDPOINT = '**/v1/contact';
 
 async function fill(page) {
   await page.goto('/contact-us.html');
@@ -33,13 +34,13 @@ async function stub(page, respond) {
 const outcomes = [
   {
     name: 'success',
-    respond: route => route.fulfill({ json: { success: 'true', message: 'ok' } }),
+    respond: route => route.fulfill({ json: { success: true, message: 'ok' } }),
     message: /Thank you/,
     error: false
   },
   {
     name: 'a rejected submission',
-    respond: route => route.fulfill({ json: { success: 'false', message: 'nope' } }),
+    respond: route => route.fulfill({ status: 502, json: { success: false, message: 'nope' } }),
     message: /couldn’t send/,
     error: true
   },
@@ -73,7 +74,7 @@ for (const outcome of outcomes) {
     await expect(status).toBeHidden();
     // The spinner replaces the label without resizing the button.
     expect((await button.boundingBox()).width).toBe(width);
-    // Still on the page: the native POST to FormSubmit did not happen.
+    // Still on the page: the form's own POST did not happen.
     await expect(page).toHaveURL(/contact-us/);
 
     release();

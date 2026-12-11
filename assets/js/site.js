@@ -113,8 +113,9 @@
 })();
 
 /* Contact form: submit in the background and show progress on the button.
-   The form's own action/method still work with JS off (a plain POST to FormSubmit);
-   this swaps that for FormSubmit's JSON endpoint so the visitor stays on the page.
+   The form's own action/method still work with JS off (a plain POST to
+   /v1/contact, which answers with a small page); this sends the same fields
+   in the background and asks for JSON, so the visitor stays on the page.
    The button spins from the moment the request leaves until it settles -- success,
    a rejected submission, a network failure, or the timeout -- and is always restored
    in one place (finally), so no outcome can leave it spinning. */
@@ -126,8 +127,7 @@
   var status = form.querySelector('.form-status');
   if (!button || !status) return;
 
-  // formsubmit.co/<address> -> formsubmit.co/ajax/<address>
-  var endpoint = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+  var endpoint = form.action;
   var TIMEOUT_MS = 20000;
 
   function setLoading(on) {
@@ -156,13 +156,15 @@
     fetch(endpoint, {
       method: 'POST',
       headers: { Accept: 'application/json' },
-      body: new FormData(form),
+      // URLSearchParams makes the body application/x-www-form-urlencoded, the
+      // same encoding the form itself posts with JS off
+      body: new URLSearchParams(new FormData(form)),
       signal: controller ? controller.signal : undefined
     })
       .then(function (response) {
         return response.json().then(function (data) {
-          // FormSubmit reports failure in the body (success: "false") as well as by status.
-          if (!response.ok || String(data.success) !== 'true') throw new Error('rejected');
+          // 200 only once the email has been handed to SendGrid
+          if (!response.ok || data.success !== true) throw new Error('rejected');
         });
       })
       .then(function () {

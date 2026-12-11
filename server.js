@@ -9,6 +9,7 @@ import zlib from 'node:zlib';
 // through its ./* catch-all.
 import logging from 'utilities/logging';
 import getMimeType from 'utilities/general/mime-types.js';
+import handleContact from './contact.js';
 
 const dm = logging.colors.dim;
 const hl = logging.colors.whiteBright;
@@ -118,6 +119,14 @@ function redirectToHttps(req, res) {
 }
 
 function handler(req, res) {
+  // The one route that is not a file: the contact form (contact.js).
+  if (req.url.split('?')[0] === '/v1/contact') {
+    return handleContact(req, res).catch(e => {
+      logging.error(`500 ${req.method} ${req.url}: ${e.message}`);
+      if (!res.headersSent) send(res, 500, 'Internal Server Error');
+    });
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     logging.warn(`405 ${req.method} ${req.url}`);
     return send(res, 405, 'Method Not Allowed', { 'allow': 'GET, HEAD' });
