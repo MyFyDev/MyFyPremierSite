@@ -279,6 +279,12 @@ body.menu-open .site-header{z-index:130}
 .field input,.field textarea{font-family:var(--sans);font-size:1rem;padding:12px 14px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
 .field input:focus,.field textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
 .field textarea{min-height:120px;resize:vertical}
+/* The asterisk beside a required field's label. Decorative (aria-hidden): the
+   input's own `required` is what assistive technology reads. */
+.field .req{color:inherit;font-weight:700}
+/* US flag inside the phone box: the field takes 10-digit US numbers only, so
+   it is a marker, not a country picker. */
+.field input[type="tel"]{padding-left:52px;background:#fff url('../img/flag-us.svg') no-repeat 14px center/26px auto}
 /* Spam-bot trap: !important is intentional so this field can never be made visible by a
    later, more specific rule (a bot filling in a "visible" field is exactly what this catches). */
 .honeypot{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
