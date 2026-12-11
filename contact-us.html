@@ -175,10 +175,10 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
         <p>Your time deserves exceptional care. Our finance experts deliver concierge-level service tailored to your schedule and goals. Reach out today by completing the form or calling <a href="tel:+15024984212,,1000" class="link">502-498-4212 ext 1000</a> to speak directly with a Premier specialist.</p>
         <p class="privacy-note"><strong>Privacy Note:</strong> Your details are safe with us. We value your trust and handle every inquiry with care and confidentiality.</p>
       </div>
-      <form class="contact-form" action="https://formsubmit.co/Hello@myfyusa.com" method="POST">
-        <input type="hidden" name="_subject" value="MyFy Premier: New Contact Form Submission">
-        <input type="hidden" name="_cc" value="derek@myfyusa.com">
-        <input type="hidden" name="_template" value="table">
+      <!-- Posts to this site's own endpoint (contact.js), which emails the enquiry
+           through SendGrid. Who receives it is the server's configuration
+           (CONTACT_TO / CONTACT_CC), not something the page carries. -->
+      <form class="contact-form" action="/v1/contact" method="POST">
         <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="field"><label for="f-first">First Name <span class="req" aria-hidden="true">*</span></label><input id="f-first" type="text" name="First Name" autocomplete="given-name" required></div>
         <div class="field"><label for="f-last">Last Name <span class="req" aria-hidden="true">*</span></label><input id="f-last" type="text" name="Last Name" autocomplete="family-name" required></div>
