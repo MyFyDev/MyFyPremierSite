@@ -65,19 +65,49 @@ if (process.argv[1] === import.meta.filename) start();
 export { start, handler };
 
 function start() {
-  http.createServer(hasCerts ? redirectToHttps : handler).listen(HTTP_PORT, () => {
+  const servers = [];
+
+  servers.push(http.createServer(hasCerts ? redirectToHttps : handler).listen(HTTP_PORT, () => {
     const role = hasCerts ? 'redirecting to HTTPS' : 'serving';
     console.log(`\n${dm(`HTTP server ${role} on `)}${hl('http://')}${hl(HOST)}:${hl(HTTP_PORT)}`);
-  })
+  }));
 
   if (!hasCerts) {
     console.warn(`${dm('No SSL_KEY/SSL_CERT in the environment — HTTPS listener not started.')}`);
-    return;
+  } else {
+    servers.push(https.createServer(keys, handler).listen(HTTPS_PORT, () => {
+      console.log(`${dm('HTTPS server running on ')}${hl('https://')}${hl(HOST)}:${hl(HTTPS_PORT)}`);
+    }));
   }
 
-  https.createServer(keys, handler).listen(HTTPS_PORT, () => {
-    console.log(`${dm('HTTPS server running on ')}${hl('https://')}${hl(HOST)}:${hl(HTTPS_PORT)}`);
-  })
+  stopOnSignal(servers);
+}
+
+// A zero-downtime deploy (deployment-scripts, ZERO_DOWNTIME=1) moves traffic to
+// the new container first and then stops this one with SIGTERM. Stop accepting,
+// let the responses already being sent finish, and exit; idle keep-alive
+// connections are closed at once, since nothing is owed on them. Anything still
+// open after SHUTDOWN_TIMEOUT_SECONDS is cut off, well inside the deploy's
+// DRAIN_TIMEOUT (30 s), after which docker would kill the process anyway.
+function stopOnSignal(servers) {
+  let stopping = false;
+  const stop = signal => {
+    if (stopping) return;
+    stopping = true;
+    console.log(`${dm(`${signal}: finishing open requests, then exiting.`)}`);
+    const timeout = Number(process.env.SHUTDOWN_TIMEOUT_SECONDS || 25) * 1000;
+    setTimeout(() => {
+      for (const server of servers) server.closeAllConnections();
+      process.exit(0);
+    }, timeout).unref();
+    let open = servers.length;
+    for (const server of servers) {
+      server.close(() => { if (--open === 0) process.exit(0); });
+      server.closeIdleConnections();
+    }
+  };
+  process.on('SIGTERM', () => stop('SIGTERM'));
+  process.on('SIGINT', () => stop('SIGINT'));
 }
 
 function redirectToHttps(req, res) {
