@@ -75,6 +75,8 @@ test.describe('the contact endpoint', () => {
     expect(message.subject).toContain('Test Visitor');
     const [text, html] = message.content;
     expect(text.value).toContain('Message: Hello <b>there</b>');
+    // no country code on the form is a +1 number
+    expect(text.value).toContain('Phone: +1 (502) 498-4212');
     // what the visitor typed is never markup in the HTML part
     expect(html.value).toContain('Hello &lt;b&gt;there&lt;/b&gt;');
     expect(html.value).not.toContain('<b>there');
@@ -87,6 +89,16 @@ test.describe('the contact endpoint', () => {
       expect((await response.json()).success).toBe(false);
     }
     expect(received).toHaveLength(0);
+  });
+
+  test('another country\'s number is accepted with its code, and an unknown code refused', async () => {
+    expect((await post({ ...good, 'Country Code': '+44', Phone: '20 7946 0958' })).status).toBe(200);
+    expect(received[0].message.content[0].value).toContain('Phone: +44 20 7946 0958');
+    // ten digits is the rule for +1 only
+    expect((await post({ ...good, 'Country Code': '+1', Phone: '20 7946' })).status).toBe(400);
+    expect((await post({ ...good, 'Country Code': '+999', Phone: '20 7946 0958' })).status).toBe(400);
+    expect((await post({ ...good, 'Country Code': '+44', Phone: '123' })).status).toBe(400);
+    expect(received).toHaveLength(1);
   });
 
   test('a filled honeypot is told all is well and nothing is sent', async () => {

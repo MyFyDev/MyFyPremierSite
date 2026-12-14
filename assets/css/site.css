@@ -284,7 +284,30 @@ body.menu-open .site-header{z-index:130}
 .field .req{color:inherit;font-weight:700}
 /* US flag inside the phone box: the field takes 10-digit US numbers only, so
    it is a marker, not a country picker. */
-.field input[type="tel"]{padding-left:52px;background:#fff url('../img/flag-us.svg') no-repeat 14px center/26px auto}
+/* Phone: a flag button inside the left edge of the box opens the list of
+   country codes. The caret points down while the list is closed and up while
+   it is open (aria-expanded, set by site.js). */
+.phone-field{position:relative;display:flex;flex-direction:column}
+.field .phone-field input[type="tel"]{padding-left:74px}
+.phone-country{position:absolute;left:1px;top:1px;height:calc(100% - 2px);display:flex;align-items:center;gap:8px;padding:0 8px 0 13px;border:0;border-radius:4px 0 0 4px;background:transparent;color:var(--muted);cursor:pointer}
+.phone-country:hover{color:var(--dark)}
+.phone-country:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.phone-flag{display:block;width:26px;height:14px;background:url('../img/flag-us.svg') no-repeat center/contain;font-size:18px;line-height:14px;text-align:center}
+/* any other country: its flag as an emoji (set by site.js) instead of the image */
+.phone-flag[data-flag]{background:none}
+.phone-flag[data-flag]::before{content:attr(data-flag)}
+.phone-caret{flex:none;transition:transform .15s}
+.phone-country[aria-expanded="true"] .phone-caret{transform:rotate(180deg)}
+.phone-countries{position:absolute;z-index:20;top:calc(100% + 4px);left:0;width:min(100%,340px);background:#fff;border:1px solid var(--line);border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:8px}
+.phone-countries[hidden]{display:none}
+.field .phone-countries .phone-search{width:100%;padding:8px 10px;font-size:.95rem}
+.phone-countries ul{list-style:none;margin:8px 0 0;padding:0;max-height:220px;overflow-y:auto}
+.phone-countries li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:4px;font-family:var(--sans);font-size:.95rem;color:var(--ink);cursor:pointer}
+.phone-countries li:hover,.phone-countries li.is-active{background:#eef3f2}
+.phone-countries li[aria-selected="true"]{font-weight:700}
+.phone-countries li span:last-child{color:var(--muted);white-space:nowrap}
+.phone-countries .phone-empty{cursor:default;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.phone-caret{transition:none}}
 /* Spam-bot trap: !important is intentional so this field can never be made visible by a
    later, more specific rule (a bot filling in a "visible" field is exactly what this catches). */
 .honeypot{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}

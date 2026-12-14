@@ -186,7 +186,23 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
              ((502) 498-4212, 502-498-4212, 502 498 4212, 5024984212) but no more and no
              fewer than 10 digits. site.js additionally strips non-digits while typing and
              auto-formats, so the pattern is the no-JS fallback rather than the only guard. -->
-        <div class="field"><label for="f-phone">Phone <span class="req" aria-hidden="true">*</span></label><input id="f-phone" type="tel" name="Phone" autocomplete="tel" inputmode="tel" maxlength="14" pattern="\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}" title="Enter a 10-digit phone number, for example (502) 498-4212" required></div>
+        <div class="field"><label for="f-phone">Phone <span class="req" aria-hidden="true">*</span></label>
+          <!-- The flag button opens the list of country codes (site.js; the list is
+               assets/data/country-codes.json). With JS off it does nothing and the
+               field takes a US number, as the pattern says. -->
+          <div class="phone-field">
+            <button type="button" class="phone-country" aria-haspopup="listbox" aria-expanded="false" aria-controls="phone-countries" aria-label="Country code: United States +1">
+              <span class="phone-flag" aria-hidden="true"></span>
+              <svg class="phone-caret" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <input type="hidden" name="Country Code" value="+1">
+            <input id="f-phone" type="tel" name="Phone" autocomplete="tel-national" inputmode="tel" maxlength="14" pattern="\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}" title="Enter a 10-digit phone number, for example (502) 498-4212" required>
+            <div class="phone-countries" id="phone-countries" hidden>
+              <input type="search" class="phone-search" placeholder="Search" aria-label="Search countries" autocomplete="off">
+              <ul role="listbox" aria-label="Country code"></ul>
+            </div>
+          </div>
+        </div>
         <!-- type="email" alone accepts "name@localhost" (no dot, no TLD). The pattern adds
              the dot-and-TLD requirement on top of the browser's own @ check. -->
         <div class="field"><label for="f-email">Email <span class="req" aria-hidden="true">*</span></label><input id="f-email" type="email" name="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}" title="Enter a valid email address, for example name@example.com" required></div>
