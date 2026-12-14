@@ -26,6 +26,22 @@
  * endpoint, so its build passes --require-email-service and fails without
  * the two values.
  *
+ * Cloudflare. The site is served by an assets-only Worker: no script, just
+ * these files. With this set, the build also writes the Worker's own config
+ * into dist/:
+ *
+ *   CLOUDFLARE_WORKER_NAME   the Worker's name in Cloudflare, exactly (a
+ *                            deploy under any other name is refused)
+ *
+ * dist/wrangler.jsonc names dist/ itself as the assets folder, so the Worker's
+ * build is pointed at dist/ as its root directory. That matters: Cloudflare
+ * installs npm dependencies whenever it finds a package.json in the root
+ * directory, whatever the build command says, and this project's cannot be
+ * installed there (a private dependency over SSH). In dist/ there is no
+ * package.json, so nothing is installed and nothing is built: the deploy
+ * command (npx wrangler deploy) uploads the files. dist/.assetsignore keeps
+ * the two config files themselves from being served.
+ *
  * No dependencies: the build host runs this without installing the project.
  */
 import fs from 'node:fs';
@@ -41,6 +57,25 @@ const HEADERS = `/*
 /assets/*
   Cache-Control: public, max-age=3600
 `;
+
+const WORKER_NAME = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+// Raise this deliberately, not on every build: it pins the Workers runtime
+// behaviour the site was last checked against.
+const COMPATIBILITY_DATE = '2026-12-14';
+
+// dist/wrangler.jsonc for an assets-only Worker, or null when the build is
+// not for Cloudflare. Throws on a name Cloudflare would not accept.
+export function workerConfig(env = process.env) {
+  const name = String(env.CLOUDFLARE_WORKER_NAME || '').trim();
+  if (!name) return null;
+  if (!WORKER_NAME.test(name)) throw new Error('CLOUDFLARE_WORKER_NAME is not a Worker name (lower-case letters, digits and dashes)');
+  return {
+    name,
+    compatibility_date: COMPATIBILITY_DATE,
+    // no "main": there is no Worker script, only files
+    assets: { directory: '.', not_found_handling: '404-page' }
+  };
+}
 
 const NOT_FOUND = `<!doctype html>
 <html lang="en">
@@ -114,9 +149,15 @@ export function build({ root = REPO, out = path.join(REPO, 'dist'), env = proces
   fs.writeFileSync(path.join(out, '_headers'), HEADERS);
   if (!pages.includes('404.html')) fs.writeFileSync(path.join(out, '404.html'), NOT_FOUND);
 
+  const worker = workerConfig(env);
+  if (worker) {
+    fs.writeFileSync(path.join(out, 'wrangler.jsonc'), `${JSON.stringify(worker, null, 2)}\n`);
+    fs.writeFileSync(path.join(out, '.assetsignore'), 'wrangler.jsonc\n.assetsignore\n');
+  }
+
   const count = dir => fs.readdirSync(dir, { withFileTypes: true })
     .reduce((n, entry) => n + (entry.isDirectory() ? count(path.join(dir, entry.name)) : 1), 0);
-  return { out, files: count(out), service };
+  return { out, files: count(out), service, worker };
 }
 
 if (process.argv[1] === import.meta.filename) {
@@ -131,6 +172,7 @@ if (process.argv[1] === import.meta.filename) {
     console.log(result.service
       ? `Contact form: posts to ${result.service.url}`
       : 'Contact form: posts to this site\'s own /v1/contact (EMAIL_SERVICE_URL is not set)');
+    if (result.worker) console.log(`Cloudflare Worker config: ${result.worker.name} (assets only; root directory dist/)`);
   } catch (e) {
     console.error(`Build failed: ${e.message}`);
     process.exit(1);
