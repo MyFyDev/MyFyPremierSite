@@ -1,7 +1,7 @@
 {
   "name": "myfypremiersite",
   "version": "1.0.0",
-  "description": "MyFy Premier marketing site — static file server",
+  "description": "MyFy Premier marketing site \u2014 static file server",
   "author": "Daniel Cox",
   "private": true,
   "main": "server.js",
@@ -16,10 +16,12 @@
     "postinstall": "git config core.hooksPath ./node_modules/utilities/hooks || true"
   },
   "dependencies": {
-    "@dotenvx/dotenvx": "^2.19.0",
-    "utilities": "github:MyFyDev/utilities#34f590d4a6444fbacb9b99eea391ea9ed2df5b6b"
+    "@dotenvx/dotenvx": "^2.19.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1"
+  },
+  "optionalDependencies": {
+    "utilities": "github:MyFyDev/utilities#34f590d4a6444fbacb9b99eea391ea9ed2df5b6b"
   }
 }

@@ -1,0 +1,13 @@
+// Cloudflare builds this repository from its root unless the Worker's build is
+// given another root directory. From here it serves the built site in dist/
+// and nothing else: there is no "main", so there is no Worker script.
+// (dist/ carries its own copy of this config for a build rooted there;
+// scripts/build.js writes it.)
+{
+  "name": "myfypremiersite-staging",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

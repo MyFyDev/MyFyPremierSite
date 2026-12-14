@@ -84,6 +84,29 @@ test.describe('the built site', () => {
     await expect(page.getByLabel('First Name')).toHaveValue('Test');
   });
 
+  test('with a Worker name, the build adds an assets-only Worker config and keeps it from being served', async () => {
+    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'premier-dist-'));
+    execFileSync('node', ['scripts/build.js', '--out', elsewhere], {
+      cwd: ROOT, stdio: 'pipe',
+      env: { ...process.env, EMAIL_SERVICE_URL: SERVICE, CONTACT_FORM_TOKEN: TOKEN, CLOUDFLARE_WORKER_NAME: 'myfypremiersite-staging' }
+    });
+    const config = JSON.parse(fs.readFileSync(path.join(elsewhere, 'wrangler.jsonc'), 'utf8'));
+    expect(config).toEqual({
+      name: 'myfypremiersite-staging',
+      compatibility_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      assets: { directory: '.', not_found_handling: '404-page' }
+    });
+    // no script: an assets-only Worker
+    expect(config.main).toBeUndefined();
+    expect(fs.readFileSync(path.join(elsewhere, '.assetsignore'), 'utf8').split('\n')).toEqual(expect.arrayContaining(['wrangler.jsonc', '.assetsignore']));
+    // nothing Cloudflare would install or build from
+    expect(fs.existsSync(path.join(elsewhere, 'package.json'))).toBe(false);
+    // without the name, the build is as before (the first test lists it)
+    expect(fs.existsSync(path.join(out, 'wrangler.jsonc'))).toBe(false);
+    expect(() => execFileSync('node', ['scripts/build.js', '--out', elsewhere], { cwd: ROOT, stdio: 'pipe', env: { ...process.env, CLOUDFLARE_WORKER_NAME: 'Not A Name' } })).toThrow(/CLOUDFLARE_WORKER_NAME/);
+    fs.rmSync(elsewhere, { recursive: true, force: true });
+  });
+
   test('a build for a static host fails without the email service settings', async () => {
     const env = { ...process.env };
     delete env.EMAIL_SERVICE_URL;
