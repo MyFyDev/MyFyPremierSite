@@ -78,15 +78,22 @@
   }
 })();
 
-/* Contact form phone field: keep it to exactly 10 digits.
-   The input's pattern attribute is the real guard (it still works with JS off);
-   this just makes the field behave while you type — non-digits are dropped, the
-   11th digit is refused, and the number formats itself as (502) 498-4212.
+/* Contact form phone field.
+   For a +1 number (the default, and the only kind with JS off) it is kept to
+   exactly 10 digits: non-digits are dropped, the 11th digit is refused, and the
+   number formats itself as (502) 498-4212. The input's pattern attribute is the
+   guard that still works with JS off. For any other country code the field
+   takes 4 to 14 digits and is left as typed.
    Reformatting is skipped when the caret is mid-string, since rewriting the value
    there would fling the cursor to the end while someone is correcting a typo. */
 (function () {
   var phone = document.getElementById('f-phone');
   if (!phone) return;
+  var field = phone.closest ? phone.closest('.phone-field') : null;
+  var code = field && field.querySelector('input[name="Country Code"]');
+  var US = { pattern: phone.getAttribute('pattern'), title: phone.title, maxLength: phone.maxLength };
+
+  function isNanp() { return !code || code.value === '+1'; }
 
   function format(digits) {
     if (digits.length <= 3) return digits;
@@ -95,6 +102,7 @@
   }
 
   phone.addEventListener('input', function () {
+    if (!isNanp()) return;
     var atEnd = phone.selectionStart === phone.value.length;
     var digits = phone.value.replace(/\D/g, '').slice(0, 10);
     if (!atEnd) return;
@@ -104,11 +112,175 @@
   // A pasted "+1 502.498.4212" or "1-502-498-4212" should land as 10 digits, not fail
   // validation silently. Runs after the paste lands so we can read the merged value.
   phone.addEventListener('paste', function () {
+    if (!isNanp()) return;
     setTimeout(function () {
       var digits = phone.value.replace(/\D/g, '');
       if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
       phone.value = format(digits.slice(0, 10));
     }, 0);
+  });
+
+  /* The country-code list behind the flag button. The caret's direction is CSS,
+     driven by the button's aria-expanded. The countries are fetched the first
+     time the list is opened (assets/data/country-codes.json: [{ c, n, d }] =
+     ISO code, name, dialling code), so the page does not carry them. */
+  var button = field && field.querySelector('.phone-country');
+  var panel = field && field.querySelector('.phone-countries');
+  if (!button || !panel || !code || !window.fetch) return;
+
+  var search = panel.querySelector('.phone-search');
+  var list = panel.querySelector('ul');
+  var flag = button.querySelector('.phone-flag');
+  var countries = null;
+  var selected = 'US';
+  var active = -1;
+
+  // "GB" -> the flag emoji, which is the two letters as regional indicators
+  function emoji(iso) {
+    return String.fromCodePoint(0x1F1E6 + iso.charCodeAt(0) - 65, 0x1F1E6 + iso.charCodeAt(1) - 65);
+  }
+
+  function options() { return list.querySelectorAll('li[role="option"]'); }
+
+  function setActive(index) {
+    var items = options();
+    if (!items.length) { active = -1; return; }
+    active = Math.max(0, Math.min(index, items.length - 1));
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle('is-active', i === active);
+    items[active].scrollIntoView({ block: 'nearest' });
+    search.setAttribute('aria-activedescendant', items[active].id);
+  }
+
+  function render() {
+    var query = search.value.trim().toLowerCase();
+    var digits = query.replace(/\D/g, '');
+    list.textContent = '';
+    search.removeAttribute('aria-activedescendant');
+    if (!countries) { addNote('Loading…'); return; }
+    var shown = 0;
+    countries.forEach(function (country) {
+      var match = !query || country.n.toLowerCase().indexOf(query) !== -1 || (digits && country.d.indexOf(digits) === 0);
+      if (!match) return;
+      var item = document.createElement('li');
+      item.setAttribute('role', 'option');
+      item.id = 'phone-country-' + country.c;
+      item.setAttribute('aria-selected', country.c === selected ? 'true' : 'false');
+      item.setAttribute('data-iso', country.c);
+      var name = document.createElement('span');
+      name.textContent = country.n;
+      var dial = document.createElement('span');
+      dial.textContent = '+' + country.d;
+      item.appendChild(name);
+      item.appendChild(dial);
+      list.appendChild(item);
+      shown++;
+    });
+    if (!shown) addNote('No match');
+    else setActive(0);
+  }
+
+  function addNote(text) {
+    var note = document.createElement('li');
+    note.className = 'phone-empty';
+    note.textContent = text;
+    list.appendChild(note);
+  }
+
+  function choose(iso) {
+    var country = null;
+    (countries || []).forEach(function (c) { if (c.c === iso) country = c; });
+    if (!country) return;
+    selected = iso;
+    code.value = '+' + country.d;
+    button.setAttribute('aria-label', 'Country code: ' + country.n + ' +' + country.d);
+    if (iso === 'US') flag.removeAttribute('data-flag');
+    else flag.setAttribute('data-flag', emoji(iso));
+    if (country.d === '1') {
+      phone.setAttribute('pattern', US.pattern);
+      phone.title = US.title;
+      phone.maxLength = US.maxLength;
+      phone.value = format(phone.value.replace(/\D/g, '').slice(0, 10));
+    } else {
+      phone.setAttribute('pattern', '[\\d\\s().\\-]{4,20}');
+      phone.title = 'Enter the phone number without the +' + country.d + ' country code';
+      phone.maxLength = 20;
+    }
+    close(true);
+  }
+
+  function open() {
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    search.value = '';
+    render();
+    search.focus();
+    if (countries) return;
+    fetch('assets/data/country-codes.json')
+      .then(function (response) { if (!response.ok) throw new Error(); return response.json(); })
+      .then(function (data) { countries = data; if (!panel.hidden) render(); })
+      .catch(function () { list.textContent = ''; addNote('The list could not be loaded.'); });
+  }
+
+  function close(returnFocus) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (returnFocus) phone.focus();
+  }
+
+  // Same reason as for the list below: Safari does not focus a button that is
+  // clicked, so focus would fall to <main>, the list would close on focusout,
+  // and this click would then open it again.
+  button.addEventListener('mousedown', function (event) { event.preventDefault(); });
+  button.addEventListener('click', function () {
+    if (panel.hidden) { open(); return; }
+    close(false);
+    button.focus();
+  });
+
+  search.addEventListener('input', render);
+  search.addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowDown') { event.preventDefault(); setActive(active + 1); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(active - 1); }
+    else if (event.key === 'Enter') {
+      // never submit the form from the search box
+      event.preventDefault();
+      var items = options();
+      if (items[active]) choose(items[active].getAttribute('data-iso'));
+    }
+  });
+
+  // A press on the list must not take focus from the search box: the page's
+  // <main> is focusable (the skip link's target), focus would land there, and
+  // the list would close on focusout before the click that chooses a country.
+  list.addEventListener('mousedown', function (event) { event.preventDefault(); });
+
+  list.addEventListener('click', function (event) {
+    var item = event.target.closest('li[role="option"]');
+    if (item) choose(item.getAttribute('data-iso'));
+  });
+
+  field.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !panel.hidden) { event.stopPropagation(); close(false); button.focus(); }
+  });
+  document.addEventListener('click', function (event) {
+    if (!field.contains(event.target)) close(false);
+  });
+  field.addEventListener('focusout', function (event) {
+    if (event.relatedTarget && !field.contains(event.relatedTarget)) close(false);
+  });
+
+  // After a sent message the form is reset: back to the United States
+  var form = phone.form;
+  if (form) form.addEventListener('reset', function () {
+    selected = 'US';
+    // a hidden input's value IS its default, so reset() alone leaves it as chosen
+    code.value = '+1';
+    flag.removeAttribute('data-flag');
+    button.setAttribute('aria-label', 'Country code: United States +1');
+    phone.setAttribute('pattern', US.pattern);
+    phone.title = US.title;
+    phone.maxLength = US.maxLength;
   });
 })();
 

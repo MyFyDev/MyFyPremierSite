@@ -17,6 +17,8 @@
  *   CONTACT_CC        copied in (comma-separated)         optional
  *   SENDGRID_API_URL  the API's address; the tests point it at a stand-in
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import logging from 'utilities/logging';
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -29,10 +31,17 @@ const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 30;
 const sent = [];
 
+// The dialling codes the form's country list offers (the same file the page
+// loads): a code that is not one of them is refused.
+const DIAL_CODES = new Set(
+  JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'assets/data/country-codes.json'), 'utf8')).map(c => `+${c.d}`)
+);
+
 const FIELDS = [
   { name: 'First Name', max: 100 },
   { name: 'Last Name', max: 100 },
-  { name: 'Phone', max: 30, test: v => v.replace(/\D/g, '').length === 10, problem: 'must be a 10-digit phone number' },
+  // validated together with the country code, in validate()
+  { name: 'Phone', max: 30 },
   { name: 'email', label: 'Email', max: 254, test: v => /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v), problem: 'must be a valid email address' },
   { name: 'Message', max: 5000 }
 ];
@@ -52,6 +61,15 @@ export function validate(params) {
     else if (field.test && !field.test(value)) problems.push(`${label} ${field.problem}`);
     values[label] = value;
   }
+  // The country code is the form's hidden field; a form without one (an older
+  // copy of the page) is a +1 number. +1 numbers are exactly 10 digits, any
+  // other 4 to 14, and the email shows the two together.
+  const code = String(params.get('Country Code') || '+1').trim();
+  const digits = values.Phone.replace(/\D/g, '');
+  if (!DIAL_CODES.has(code)) problems.push('Country Code is not one the form offers');
+  else if (values.Phone && code === '+1' && digits.length !== 10) problems.push('Phone must be a 10-digit phone number');
+  else if (values.Phone && code !== '+1' && (digits.length < 4 || digits.length > 14)) problems.push('Phone must be 4 to 14 digits');
+  else if (values.Phone) values.Phone = `${code} ${values.Phone}`;
   return problems.length ? { problems } : { values };
 }
 

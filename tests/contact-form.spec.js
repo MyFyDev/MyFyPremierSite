@@ -15,7 +15,7 @@ async function fill(page) {
   await page.goto('/contact-us.html');
   await page.getByLabel('First Name').fill('Test');
   await page.getByLabel('Last Name').fill('Visitor');
-  await page.getByLabel('Phone').fill('5024984212');
+  await page.locator('#f-phone').fill('5024984212');
   await page.getByLabel('Email').fill('test@example.com');
   await page.getByLabel('Message').fill('Hello');
 }
@@ -96,12 +96,90 @@ test('required fields carry an asterisk and the phone box shows the US flag', as
   await page.goto('/contact-us.html');
   const fields = page.locator('.contact-form .field');
   for (const field of await fields.all()) {
-    const required = await field.locator('input, textarea').evaluate(el => el.required);
+    const required = await field.locator('input[required], textarea[required]').count() > 0;
     await expect(field.locator('label .req')).toHaveCount(required ? 1 : 0);
   }
   await expect(page.locator('.contact-form .req')).toHaveCount(5);
-  const flag = await page.getByLabel('Phone').evaluate(el => getComputedStyle(el).backgroundImage);
+  const flag = await page.locator('.phone-flag').evaluate(el => getComputedStyle(el).backgroundImage);
   expect(flag).toContain('flag-us.svg');
   const response = await page.request.get('/assets/img/flag-us.svg');
   expect(response.status()).toBe(200);
+});
+
+test.describe('the phone field\'s country list', () => {
+  const rotation = caret => caret.evaluate(el => getComputedStyle(el).transform);
+
+  test('the caret points down while closed and up while open', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/contact-us.html');
+    const button = page.locator('.phone-country');
+    const caret = page.locator('.phone-caret');
+    const panel = page.locator('.phone-countries');
+
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+    expect(await rotation(caret)).toBe('none');
+
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).toBeVisible();
+    // rotate(180deg)
+    expect(await rotation(caret)).toBe('matrix(-1, 0, 0, -1, 0, 0)');
+    await expect(page.getByRole('option', { name: /United States/ })).toHaveAttribute('aria-selected', 'true');
+
+    // closes by the button, by Escape and by a click elsewhere
+    await button.click();
+    await expect(panel).toBeHidden();
+    expect(await rotation(caret)).toBe('none');
+    await button.click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await button.click();
+    // somewhere the open list does not cover
+    await page.getByLabel('First Name').click();
+    await expect(panel).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('choosing a country changes the code, the flag and what the field accepts', async ({ page }) => {
+    await page.goto('/contact-us.html');
+    const phone = page.locator('#f-phone');
+    await page.locator('.phone-country').click();
+    await page.getByLabel('Search countries').fill('united k');
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('.phone-countries')).toBeHidden();
+    await expect(page.locator('input[name="Country Code"]')).toHaveValue('+44');
+    await expect(page.locator('.phone-country')).toHaveAttribute('aria-label', 'Country code: United Kingdom +44');
+    await expect(page.locator('.phone-flag')).toHaveAttribute('data-flag', '\u{1F1EC}\u{1F1E7}');
+    await expect(phone).toBeFocused();
+    // not reformatted as a US number, and valid at a length a US number is not
+    await phone.fill('2079460958123');
+    await expect(phone).toHaveValue('2079460958123');
+    expect(await phone.evaluate(el => el.checkValidity())).toBe(true);
+
+    // back to +1: ten digits, formatted
+    await page.locator('.phone-country').click();
+    await page.getByRole('option', { name: /^Canada/ }).click();
+    await expect(page.locator('input[name="Country Code"]')).toHaveValue('+1');
+    await expect(phone).toHaveValue('(207) 946-0958');
+  });
+
+  test('the country code is sent with the form', async ({ page }) => {
+    let body = '';
+    await page.route(ENDPOINT, route => { body = route.request().postData(); return route.fulfill({ json: { success: true, message: 'ok' } }); });
+    await fill(page);
+    await page.locator('.phone-country').click();
+    await page.getByLabel('Search countries').fill('+52');
+    await page.getByRole('option', { name: /Mexico/ }).click();
+    await page.locator('#f-phone').fill('5512345678');
+    await page.getByRole('button', { name: 'Request Private Consultation' }).click();
+    await expect(page.locator('.form-status')).toHaveText(/Thank you/);
+    const sent = new URLSearchParams(body);
+    expect(sent.get('Country Code')).toBe('+52');
+    expect(sent.get('Phone')).toBe('5512345678');
+    // the form is back to the US after a sent message
+    await expect(page.locator('input[name="Country Code"]')).toHaveValue('+1');
+    await expect(page.locator('.phone-flag')).not.toHaveAttribute('data-flag');
+  });
 });
