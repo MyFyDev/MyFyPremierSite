@@ -1,0 +1,3 @@
+# Who must approve a pull request into a protected branch (with "require review
+# from code owners" on in the branch protection): either of these two.
+* @MrCox @myfykris
