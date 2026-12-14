@@ -16,7 +16,7 @@
  * pointed at the email service:
  *
  *   EMAIL_SERVICE_URL     the service's address for messages, for example
- *                         https://email.myfyservices.com/v1/messages
+ *                         https://mail.myfyservices.com/v1/messages
  *   CONTACT_FORM_TOKEN    this form's public token there (it says which form
  *                         this is; who receives the message is the service's
  *                         configuration, not the page's)
