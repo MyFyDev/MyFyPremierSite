@@ -302,6 +302,31 @@
   var endpoint = form.action;
   var TIMEOUT_MS = 20000;
 
+  /* Where the message goes depends on how the page was built (scripts/build.js).
+     With a data-token on the form, the action is the email service and the
+     token tells it which form this is: who receives the message is the
+     service's configuration and is not in the page. The service takes JSON
+     with its own short field names. Without a token the form posts to this
+     site's own /v1/contact, in the encoding the form itself uses with JS off. */
+  var token = form.getAttribute('data-token');
+  var SERVICE_FIELDS = {
+    'First Name': 'fn', 'Last Name': 'ln', 'Country Code': 'cc',
+    'Phone': 'ph', 'email': 'em', 'Message': 'msg', '_honey': '_hp'
+  };
+
+  function request() {
+    var data = new FormData(form);
+    if (!token) return { headers: { Accept: 'application/json' }, body: new URLSearchParams(data) };
+    var fields = {};
+    data.forEach(function (value, name) {
+      if (SERVICE_FIELDS[name] && typeof value === 'string') fields[SERVICE_FIELDS[name]] = value;
+    });
+    return {
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, fields: fields })
+    };
+  }
+
   function setLoading(on) {
     button.classList.toggle('is-loading', on);
     button.disabled = on;
@@ -408,12 +433,11 @@
     var controller = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
 
+    var message = request();
     fetch(endpoint, {
       method: 'POST',
-      headers: { Accept: 'application/json' },
-      // URLSearchParams makes the body application/x-www-form-urlencoded, the
-      // same encoding the form itself posts with JS off
-      body: new URLSearchParams(new FormData(form)),
+      headers: message.headers,
+      body: message.body,
       signal: controller ? controller.signal : undefined
     })
       .then(function (response) {
