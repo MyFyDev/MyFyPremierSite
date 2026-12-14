@@ -99,7 +99,9 @@ test('required fields carry an asterisk and the phone box shows the US flag', as
     const required = await field.locator('input[required], textarea[required]').count() > 0;
     await expect(field.locator('label .req')).toHaveCount(required ? 1 : 0);
   }
-  await expect(page.locator('.contact-form .req')).toHaveCount(5);
+  // first name, last name, phone, email; the message is optional
+  await expect(page.locator('.contact-form .req')).toHaveCount(4);
+  await expect(page.getByLabel('Message')).not.toHaveAttribute('required', /.*/);
   const flag = await page.locator('.phone-flag').evaluate(el => getComputedStyle(el).backgroundImage);
   expect(flag).toContain('flag-us.svg');
   const response = await page.request.get('/assets/img/flag-us.svg');
@@ -182,4 +184,108 @@ test.describe('the phone field\'s country list', () => {
     await expect(page.locator('input[name="Country Code"]')).toHaveValue('+1');
     await expect(page.locator('.phone-flag')).not.toHaveAttribute('data-flag');
   });
+});
+
+test.describe('field problems', () => {
+  const RED = 'rgb(164, 36, 59)';
+  const errors = page => page.locator('.contact-form .field-error');
+  const border = locator => locator.evaluate(el => getComputedStyle(el).borderTopColor);
+
+  test('visiting a required field and leaving it empty reports nothing', async ({ page }) => {
+    await page.goto('/contact-us.html');
+    for (const label of ['First Name', 'Last Name', 'Email']) {
+      await page.getByLabel(label).focus();
+      await page.getByLabel(label).blur();
+    }
+    await page.locator('#f-phone').focus();
+    await page.locator('#f-phone').blur();
+    await expect(errors(page)).toHaveCount(0);
+    await expect(page.locator('.contact-form .is-invalid')).toHaveCount(0);
+  });
+
+  test('submitting with required fields empty marks each of them and sends nothing', async ({ page }) => {
+    let requests = 0;
+    await page.route(ENDPOINT, route => { requests++; return route.fulfill({ json: { success: true } }); });
+    await page.goto('/contact-us.html');
+    await page.getByRole('button', { name: 'Request Private Consultation' }).click();
+
+    await expect(errors(page)).toHaveText([
+      'Enter a first name.', 'Enter a last name.', 'Enter a phone number.', 'Enter an email address.'
+    ]);
+    // the message is optional: no report, no red
+    await expect(page.locator('.field', { has: page.getByLabel('Message') })).not.toHaveClass(/is-invalid/);
+    const first = page.getByLabel('First Name');
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-invalid', 'true');
+    await expect(first).toHaveAttribute('aria-describedby', 'f-first-error');
+    expect(await border(page.getByLabel('Last Name'))).toBe(RED);
+    expect(await border(page.locator('#f-phone'))).toBe(RED);
+    await expect(errors(page).first().locator('svg')).toBeVisible();
+    expect(await errors(page).first().evaluate(el => getComputedStyle(el).color)).toBe(RED);
+    expect(requests).toBe(0);
+
+    // a report goes away as soon as its field is right
+    await first.fill('Test');
+    await expect(errors(page)).toHaveCount(3);
+    await expect(first).not.toHaveAttribute('aria-invalid', /.*/);
+  });
+
+  test('an email address or phone number in the wrong format is reported on leaving the field', async ({ page }) => {
+    await page.goto('/contact-us.html');
+    const email = page.getByLabel('Email');
+    await email.fill('name@localhost');
+    await email.blur();
+    await expect(errors(page)).toHaveText(['Enter an email address like name@example.com.']);
+    expect(await border(email)).toBe(RED);
+
+    const phone = page.locator('#f-phone');
+    await phone.fill('50249');
+    await phone.blur();
+    await expect(errors(page)).toHaveText(['Enter a valid phone number.', 'Enter an email address like name@example.com.']);
+
+    await email.fill('name@example.com');
+    await phone.fill('5024984212');
+    await expect(errors(page)).toHaveCount(0);
+  });
+
+  test('pressing submit straight from a badly formatted field still submits: every problem is reported', async ({ page }) => {
+    await page.goto('/contact-us.html');
+    // focus is still in the field when the button is pressed
+    await page.getByLabel('Email').fill('nope');
+    await page.getByRole('button', { name: 'Request Private Consultation' }).click();
+    await expect(errors(page)).toHaveText([
+      'Enter a first name.', 'Enter a last name.', 'Enter a phone number.', 'Enter an email address like name@example.com.'
+    ]);
+  });
+
+  test('a form with a badly formatted field is not sent; a form with no message is', async ({ page }) => {
+    let requests = 0;
+    await page.route(ENDPOINT, route => { requests++; return route.fulfill({ json: { success: true } }); });
+    await fill(page);
+    await page.getByLabel('Message').fill('');
+    await page.getByLabel('Email').fill('nope');
+    await page.getByRole('button', { name: 'Request Private Consultation' }).click();
+    await expect(errors(page)).toHaveText(['Enter an email address like name@example.com.']);
+    expect(requests).toBe(0);
+
+    await page.getByLabel('Email').fill('test@example.com');
+    await page.getByRole('button', { name: 'Request Private Consultation' }).click();
+    await expect(page.locator('.form-status')).toContainText('Thank you');
+    expect(requests).toBe(1);
+    // the reset after a successful send leaves no reports behind
+    await expect(errors(page)).toHaveCount(0);
+  });
+});
+
+test('the country search box shows a magnifying glass', async ({ page }) => {
+  await page.goto('/contact-us.html');
+  await page.locator('.phone-country').click();
+  const icon = page.locator('.phone-search-icon');
+  await expect(icon).toBeVisible();
+  const [iconBox, inputBox] = [await icon.boundingBox(), await page.locator('.phone-search').boundingBox()];
+  // inside the box, at its left, with the text starting after it
+  expect(iconBox.x).toBeGreaterThan(inputBox.x);
+  expect(iconBox.x + iconBox.width).toBeLessThan(inputBox.x + 40);
+  const padding = await page.locator('.phone-search').evaluate(el => parseFloat(getComputedStyle(el).paddingLeft));
+  expect(inputBox.x + padding).toBeGreaterThanOrEqual(iconBox.x + iconBox.width);
 });

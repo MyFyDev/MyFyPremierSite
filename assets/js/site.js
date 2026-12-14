@@ -315,9 +315,92 @@
     status.hidden = !message;
   }
 
+  /* Field problems, shown under the field with the field outlined in red.
+     A required field left empty is only reported when the form is submitted:
+     visiting a field and leaving it blank says nothing. Content in the wrong
+     format (an email address, a phone number) is reported on leaving the
+     field as well, and a report goes away as soon as the field is right.
+     noValidate hands the reporting to this script; with JS off the browser's
+     own validation still applies. */
+  form.noValidate = true;
+  var MESSAGES = {
+    'First Name': { missing: 'Enter a first name.' },
+    'Last Name': { missing: 'Enter a last name.' },
+    'Phone': { missing: 'Enter a phone number.', format: 'Enter a valid phone number.' },
+    'email': { missing: 'Enter an email address.', format: 'Enter an email address like name@example.com.' }
+  };
+  var ICON = '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.5 3a6.5 6.5 0 110 13 6.5 6.5 0 010-13zm0 1a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM10 11v1H9v-1h1zm0-4v3H9V7h1z"/></svg>';
+  var checked = Array.prototype.filter.call(form.elements, function (el) { return MESSAGES[el.name]; });
+
+  // '' when the field is fine; `submitting` decides whether empty is a problem
+  function problemWith(input, submitting) {
+    var text = MESSAGES[input.name];
+    if (!input.value.trim()) return submitting && input.required ? text.missing : '';
+    return input.checkValidity() ? '' : (text.format || text.missing);
+  }
+
+  function report(input, message) {
+    var field = input.closest('.field');
+    var note = field.querySelector('.field-error');
+    if (!message) {
+      field.classList.remove('is-invalid');
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      if (note) note.remove();
+      return;
+    }
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'field-error';
+      note.id = input.id + '-error';
+      field.appendChild(note);
+    }
+    note.innerHTML = ICON;
+    note.appendChild(document.createTextNode(message));
+    field.classList.add('is-invalid');
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', note.id);
+  }
+
+  /* Pressing the submit button takes focus out of the field being typed in. A
+     report added at that moment moves the button down between the press and
+     the release, and the click is lost. The submit reports every field
+     anyway, so a blur caused by pressing the button reports nothing. */
+  var pressingSubmit = false;
+  button.addEventListener('pointerdown', function () {
+    pressingSubmit = true;
+    setTimeout(function () { pressingSubmit = false; }, 600);
+  });
+
+  checked.forEach(function (input) {
+    input.addEventListener('blur', function () {
+      if (pressingSubmit) return;
+      // empty on leaving is never reported; an earlier "required" report stays
+      // until something is typed
+      if (input.value.trim()) report(input, problemWith(input, false));
+    });
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') && !problemWith(input, false)) report(input, '');
+    });
+  });
+  form.addEventListener('reset', function () {
+    checked.forEach(function (input) { report(input, ''); });
+  });
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (button.disabled) return; // a request is already in flight
+
+    var firstBad = null;
+    checked.forEach(function (input) {
+      var message = problemWith(input, true);
+      report(input, message);
+      if (message && !firstBad) firstBad = input;
+    });
+    if (firstBad) {
+      firstBad.focus();
+      return;
+    }
 
     showStatus('');
     setLoading(true);

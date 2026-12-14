@@ -83,12 +83,18 @@ test.describe('the contact endpoint', () => {
   });
 
   test('a missing or malformed field is a 400 and nothing is sent', async () => {
-    for (const bad of [{ ...good, Message: '' }, { ...good, Phone: '12345' }, { ...good, email: 'name@localhost' }]) {
+    for (const bad of [{ ...good, 'First Name': '' }, { ...good, Phone: '12345' }, { ...good, email: 'name@localhost' }]) {
       const response = await post(bad);
       expect(response.status).toBe(400);
       expect((await response.json()).success).toBe(false);
     }
     expect(received).toHaveLength(0);
+  });
+
+  test('the message is optional: without one the email has no Message row', async () => {
+    expect((await post({ ...good, Message: '' })).status).toBe(200);
+    expect(received[0].message.content[0].value).not.toContain('Message');
+    received.length = 0;
   });
 
   test('another country\'s number is accepted with its code, and an unknown code refused', async () => {
