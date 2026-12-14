@@ -152,7 +152,7 @@ export function build({ root = REPO, out = path.join(REPO, 'dist'), env = proces
   const worker = workerConfig(env);
   if (worker) {
     fs.writeFileSync(path.join(out, 'wrangler.jsonc'), `${JSON.stringify(worker, null, 2)}\n`);
-    fs.writeFileSync(path.join(out, '.assetsignore'), 'wrangler.jsonc\n.assetsignore\n');
+    fs.writeFileSync(path.join(out, '.assetsignore'), 'wrangler.jsonc\n.assetsignore\n.wrangler\n');
   }
 
   const count = dir => fs.readdirSync(dir, { withFileTypes: true })
