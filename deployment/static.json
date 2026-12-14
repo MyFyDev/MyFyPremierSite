@@ -3,6 +3,6 @@
   "staticSite": {
     "build": "node scripts/build.js --require-email-service",
     "output": "dist",
-    "branch": "site-production"
+    "folder": "dist"
   }
 }
