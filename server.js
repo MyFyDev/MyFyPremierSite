@@ -10,6 +10,7 @@ import zlib from 'node:zlib';
 import logging from 'utilities/logging';
 import getMimeType from 'utilities/general/mime-types.js';
 import handleContact from './contact.js';
+import { build } from './scripts/build.js';
 
 const dm = logging.colors.dim;
 const hl = logging.colors.whiteBright;
@@ -38,7 +39,14 @@ const hasCerts = keys.key.length > 0 && keys.cert.length > 0;
 // __dirname does not exist in an ES module. import.meta.dirname is the direct
 // replacement (node 20.11+), and it matters here beyond convenience: ROOT is
 // the web root, and every allowlist decision in resolve() is made against it.
-const ROOT = import.meta.dirname;
+// WEB_ROOT serves another folder under the same rules: the built site
+// (scripts/build.js -> dist/), which is what the static host publishes in
+// production. With EMAIL_SERVICE_URL set the site is built at start-up and
+// served from there, so its contact form posts to the email service exactly
+// as the published site's does.
+const ROOT = process.env.WEB_ROOT
+  ? path.resolve(process.env.WEB_ROOT)
+  : (process.env.EMAIL_SERVICE_URL ? build().out : import.meta.dirname);
 
 // The repo root doubles as the web root, so reachability is an ALLOWLIST rather
 // than a denylist — .env (which holds SSL_KEY, SSL_CERT and every other secret),
