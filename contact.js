@@ -43,7 +43,7 @@ const FIELDS = [
   // validated together with the country code, in validate()
   { name: 'Phone', max: 30 },
   { name: 'email', label: 'Email', max: 254, test: v => /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v), problem: 'must be a valid email address' },
-  { name: 'Message', max: 5000 }
+  { name: 'Message', max: 5000, optional: true }
 ];
 
 const list = value => String(value || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -56,7 +56,7 @@ export function validate(params) {
   for (const field of FIELDS) {
     const label = field.label || field.name;
     const value = String(params.get(field.name) || '').trim();
-    if (!value) problems.push(`${label} is required`);
+    if (!value) { if (!field.optional) problems.push(`${label} is required`); }
     else if (value.length > field.max) problems.push(`${label} is too long`);
     else if (field.test && !field.test(value)) problems.push(`${label} ${field.problem}`);
     values[label] = value;
@@ -76,7 +76,8 @@ export function validate(params) {
 // The SendGrid v3 mail/send body for one enquiry.
 export function buildMessage(values, env = process.env) {
   const name = `${values['First Name']} ${values['Last Name']}`;
-  const rows = Object.entries(values);
+  // a field left empty (the message is optional) has no row
+  const rows = Object.entries(values).filter(([, v]) => v);
   const cc = list(env.CONTACT_CC);
   return {
     personalizations: [{

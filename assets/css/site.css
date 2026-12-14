@@ -282,6 +282,13 @@ body.menu-open .site-header{z-index:130}
 /* The asterisk beside a required field's label. Decorative (aria-hidden): the
    input's own `required` is what assistive technology reads. */
 .field .req{color:inherit;font-weight:700}
+/* A field site.js has found a problem with: on submit when a required field is
+   empty, on leaving a field whose content is not an email address or a phone
+   number. Never for a field that was only visited and left empty. */
+.field.is-invalid>input,.field.is-invalid>textarea,.field.is-invalid .phone-field>input[type="tel"]{border-color:#a4243b}
+.field.is-invalid>input:focus,.field.is-invalid>textarea:focus,.field.is-invalid .phone-field>input[type="tel"]:focus{outline-color:#a4243b;border-color:#a4243b}
+.field-error{display:flex;align-items:center;gap:2px;margin:2px 0 0;color:#a4243b;font-family:var(--sans);font-size:.875rem;line-height:1.4}
+.field-error svg{flex:none}
 /* US flag inside the phone box: the field takes 10-digit US numbers only, so
    it is a marker, not a country picker. */
 /* Phone: a flag button inside the left edge of the box opens the list of
@@ -300,7 +307,11 @@ body.menu-open .site-header{z-index:130}
 .phone-country[aria-expanded="true"] .phone-caret{transform:rotate(180deg)}
 .phone-countries{position:absolute;z-index:20;top:calc(100% + 4px);left:0;width:min(100%,340px);background:#fff;border:1px solid var(--line);border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:8px}
 .phone-countries[hidden]{display:none}
-.field .phone-countries .phone-search{width:100%;padding:8px 10px;font-size:.95rem}
+.field .phone-countries .phone-search-box{position:relative}
+.field .phone-countries .phone-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink);pointer-events:none}
+.field .phone-countries .phone-search{width:100%;padding:8px 10px 8px 36px;font-size:.95rem}
+/* the magnifying glass is the only decoration: no browser clear button beside it */
+.field .phone-countries .phone-search::-webkit-search-cancel-button,.field .phone-countries .phone-search::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
 .phone-countries ul{list-style:none;margin:8px 0 0;padding:0;max-height:220px;overflow-y:auto}
 .phone-countries li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:4px;font-family:var(--sans);font-size:.95rem;color:var(--ink);cursor:pointer}
 .phone-countries li:hover,.phone-countries li.is-active{background:#eef3f2}
