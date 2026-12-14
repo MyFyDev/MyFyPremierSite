@@ -4,7 +4,7 @@
 // (dist/ carries its own copy of this config for a build rooted there;
 // scripts/build.js writes it.)
 {
-  "name": "myfypremiersite-staging",
+  "name": "myfypremiersite-production",
   "compatibility_date": "2026-12-14",
   "assets": {
     "directory": "./dist",
