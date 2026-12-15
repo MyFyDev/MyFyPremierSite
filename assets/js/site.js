@@ -460,3 +460,114 @@
       });
   });
 })();
+
+/* Payment calculator (yacht and RV program pages).
+   Illustration only. This computes an ordinary amortised payment from numbers
+   the visitor types; it is not an offer, an application, or a decision, and
+   nothing here touches the network or records what was entered. The compliance
+   wording lives next to the result in the markup, not in here. */
+(function () {
+  var calc = document.querySelector('[data-calc]');
+  if (!calc) return;
+
+  var amount = calc.querySelector('[data-calc-amount]');
+  var down = calc.querySelector('[data-calc-down]');
+  var term = calc.querySelector('[data-calc-term]');
+  var rate = calc.querySelector('[data-calc-rate]');
+  var output = calc.querySelector('[data-calc-output]');
+  var error = calc.querySelector('[data-calc-error]');
+  if (!amount || !term || !rate || !output) return;
+
+  var money = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD',
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+
+  function num(el) {
+    if (!el) return 0;
+    // People paste "250,000" and "$250,000"; strip anything that is not part of a number.
+    var v = parseFloat(String(el.value).replace(/[^0-9.]/g, ''));
+    return isFinite(v) ? v : 0;
+  }
+
+  function render() {
+    var principal = num(amount) - num(down);
+    var months = parseInt(term.value, 10);
+    var apr = num(rate);
+
+    if (!principal || principal <= 0 || !months) {
+      output.textContent = '—';
+      error.textContent = num(down) && num(down) >= num(amount)
+        ? 'Your down payment is the whole purchase price, so there is nothing to finance.'
+        : '';
+      return;
+    }
+    if (!rate.value.trim()) {
+      output.textContent = '—';
+      error.textContent = 'Enter an APR to see an estimate.';
+      return;
+    }
+
+    error.textContent = '';
+    var r = apr / 100 / 12;
+    // A 0% entry is legitimate arithmetic, and the standard formula divides by
+    // zero there, so it gets the straight-line case.
+    var payment = r === 0
+      ? principal / months
+      : principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+
+    output.textContent = isFinite(payment) ? money.format(payment) : '—';
+  }
+
+  [amount, down, term, rate].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  render();
+})();
+
+/* Scroll-reveal for the home page team cards.
+   The hidden state is set in the inlined critical CSS, behind
+   prefers-reduced-motion, so there is no flash before this runs and people who
+   asked for less motion never get hidden content in the first place. If
+   IntersectionObserver is unavailable, everything is revealed immediately
+   rather than left invisible. */
+(function () {
+  var items = document.querySelectorAll('.reveal');
+  if (!items.length) return;
+
+  function showAll() {
+    Array.prototype.forEach.call(items, function (el) { el.classList.add('is-in'); });
+  }
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)) {
+    showAll();
+    return;
+  }
+
+  // Visibility is not optional, the animation is. An observer always calls back
+  // once shortly after observe() with the initial state, intersecting or not, so
+  // that first callback is proof it works. If none arrives, intersections are not
+  // being computed (a background tab at load, an embedded webview) and everything
+  // is revealed rather than left permanently blank. The timer is NOT a
+  // "reveal after 1.4s" rule: once the observer has proved itself it is cancelled,
+  // so someone who scrolls down slowly still sees the cards animate in.
+  var safety = setTimeout(showAll, 1400);
+
+  var observer = new IntersectionObserver(function (entries) {
+    clearTimeout(safety);
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      // Stagger by position within the row so they arrive left to right.
+      var i = parseInt(entry.target.getAttribute("data-reveal-index"), 10) || 0;
+      entry.target.style.transitionDelay = (i * 110) + "ms";
+      entry.target.classList.add("is-in");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
+
+  Array.prototype.forEach.call(items, function (el) { observer.observe(el); });
+})();

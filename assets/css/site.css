@@ -94,6 +94,13 @@ p{margin:0 0 1em}
 .mfu-link:hover{opacity:.8}
 .powered .mfu-link{padding:6px 8px;margin:-6px -8px}
 .header-spacer{flex:1}
+/* Tap-to-call in the header. On a purchase this size a lot of buyers want a
+   person, and the number was previously only in the footer. Below 750px it
+   collapses to the icon alone (the number will not fit beside the logo and the
+   hamburger) and keeps a 44px tap target. */
+.header-phone{display:flex;align-items:center;gap:9px;color:var(--gold-btn);font-size:15px;letter-spacing:.3px;white-space:nowrap;transition:color .2s}
+.header-phone img{height:17px;width:17px;flex:none}
+.header-phone:hover{color:#fff}
 
 /* desktop teal nav bar */
 .nav-bar{background:var(--teal);border-bottom:4px solid var(--gold)}
@@ -391,6 +398,43 @@ body.menu-open .site-header{z-index:130}
    row's content is ~1071px wide — wider than the ~900-1200px container this site
    renders at on a laptop/tablet, which forced the 4th (BBB) logo to wrap. Only
    column-gap changes here; row-gap is already a constant 34px on the base rule. */
+
+/* ---------- Payment calculator (yacht / RV) ---------- */
+/* Sits straight after the rate cards: the reader has just taken in an APR and a
+   payment-per-$1,000 and is doing the arithmetic in their head anyway. The Apply
+   button lives inside the panel so the next step is where the answer appears. */
+.calc{max-width:980px;margin:0 auto}
+.calc-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:40px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:34px 36px;box-shadow:0 8px 24px rgba(20,40,40,.06)}
+.calc-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 22px}
+.calc-field{display:flex;flex-direction:column;min-width:0}
+.calc-field.calc-field-wide{grid-column:1 / -1}
+.calc-field label{font-size:.82rem;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.calc-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;background:#fff;transition:border-color .2s}
+.calc-input:focus-within{border-color:var(--teal)}
+.calc-input .affix{padding:0 0 0 12px;color:var(--muted);font-size:1rem;flex:none}
+.calc-input .affix-end{padding:0 12px 0 0}
+.calc-input input,.calc-input select{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--sans);font-size:1rem;color:var(--ink);padding:12px;letter-spacing:.3px}
+.calc-input select{cursor:pointer;padding-right:8px}
+.calc-result{text-align:center;border-left:1px solid var(--line);padding-left:36px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.calc-result .calc-result-label{color:var(--muted);font-size:.82rem;letter-spacing:.6px;text-transform:uppercase;margin:0 0 10px}
+.calc-result .calc-amount{font-family:var(--serif);font-weight:400;font-size:3rem;color:var(--dark);margin:0;line-height:1.05;font-variant-numeric:lining-nums proportional-nums}
+.calc-result .calc-per{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.calc-result .btn{margin-top:22px}
+.calc-error{color:#9a3434;font-size:.85rem;margin:10px 0 0;min-height:1.1em}
+/* Illustration-only language is required here, not decorative: this panel shows
+   a number that is not an offer. Keep it directly under the panel, not hidden. */
+.calc-note{color:var(--muted);font-size:.84rem;line-height:1.6;margin:18px auto 0;max-width:980px;text-align:center}
+
+/* ---------- Scroll-reveal (home team) ---------- */
+/* The hidden state lives in each page's inlined critical CSS so cards never
+   flash in before the observer runs, and is wrapped in prefers-reduced-motion
+   so people who asked for less motion simply get static content. A <noscript>
+   override in the head un-hides everything when scripts are off. */
+@media (prefers-reduced-motion:no-preference){
+  .reveal{transition:opacity .62s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1)}
+  .reveal.is-in{opacity:1;transform:none}
+}
+
 @media (max-width:1300px){
   .trust{column-gap:9%}
 }
@@ -402,6 +446,8 @@ body.menu-open .site-header{z-index:130}
 }
 @media (max-width:900px){
   .testimonials,.steps{grid-template-columns:1fr 1fr;gap:34px}
+  .calc-grid{grid-template-columns:1fr;gap:28px;padding:28px 24px}
+  .calc-result{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:26px}
   .loan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .program-list{grid-template-columns:1fr 1fr}
   .contact-grid{grid-template-columns:1fr;gap:36px}
@@ -417,6 +463,9 @@ body.menu-open .site-header{z-index:130}
   .site-header{border-bottom:4px solid var(--gold)}
   .hamburger{display:flex}
   .header-top{padding-right:74px}
+  .header-phone{gap:0;min-width:44px;min-height:44px;justify-content:center}
+  .header-phone .header-phone-text{display:none}
+  .header-phone img{height:22px;width:22px}
   .powered{display:none}
   .testimonials,.steps,.officers,.program-list{grid-template-columns:1fr;gap:28px}
   .officers{margin-top:48px}
@@ -443,6 +492,8 @@ body.menu-open .site-header{z-index:130}
 }
 @media (max-width:600px){
   .loan-cards{grid-template-columns:1fr;max-width:420px}
+  .calc-fields{grid-template-columns:1fr}
+  .calc-result .calc-amount{font-size:2.5rem}
 }
 @media (max-width:420px){
   .brand img{height:48px}

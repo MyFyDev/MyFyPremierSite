@@ -25,7 +25,7 @@
    sizing are correct BEFORE site.css loads (prevents a flash of unstyled content,
    e.g. the logo rendering full-size on white). Mirrors assets/css/site.css; if you
    change the header/nav/hero/footer or the brand tokens there, update this too.
-   This block is byte-identical in all 5 pages' <head>. */
+   This block is byte-identical in all 6 pages' <head>. */
 :root{--dark:#183131;--teal:#3e7e7b;--gold:#c8a168;--gold-btn:#e5c69c;--ink:#000;--serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;--maxw:1600px;--colw:91.4%;--hero-h:clamp(380px,46vw,520px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;font-size:16px;line-height:1.5;letter-spacing:.5px;overflow-x:hidden}
@@ -42,6 +42,8 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 .powered{display:flex;align-items:center;gap:10px;color:var(--gold-btn);font-size:13px}
 .powered img{height:37px;width:106px}
 .header-spacer{flex:1}
+.header-phone{display:flex;align-items:center;gap:9px;color:var(--gold-btn);font-size:15px;white-space:nowrap}
+.header-phone img{height:17px;width:17px;flex:none}
 .nav-bar{background:var(--teal);border-bottom:4px solid var(--gold)}
 .nav-bar .container{display:flex;align-items:center;height:56px}
 .nav-links{display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:0}
@@ -57,9 +59,15 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 .site-footer{background:var(--dark);color:var(--gold-btn)}
 .footer-logo-link img{height:78px;width:auto}
 .footer-mfu-group img{height:37px;width:auto}
-@media(max-width:750px){.nav-bar{display:none}.site-header{border-bottom:4px solid var(--gold)}.hamburger{display:flex;flex-direction:column;justify-content:center;gap:5px;position:absolute;top:24px;right:18px;width:44px;height:44px;background:transparent;border:0;padding:11px}.hamburger span{display:block;height:3px;width:100%;background:var(--gold-btn)}.header-top{padding-right:74px}.powered{display:none}}
+@media(max-width:750px){.nav-bar{display:none}.site-header{border-bottom:4px solid var(--gold)}.hamburger{display:flex;flex-direction:column;justify-content:center;gap:5px;position:absolute;top:24px;right:18px;width:44px;height:44px;background:transparent;border:0;padding:11px}.hamburger span{display:block;height:3px;width:100%;background:var(--gold-btn)}.header-top{padding-right:74px}.header-phone{gap:0;min-width:44px;min-height:44px;justify-content:center}.header-phone .header-phone-text{display:none}.header-phone img{height:22px;width:22px}.powered{display:none}}
 @media(max-width:420px){.brand img{height:48px}}
+/* Scroll-reveal start state. Here rather than in site.css so revealed items
+   never flash in before the observer runs. Behind prefers-reduced-motion, so
+   anyone who asked for less motion gets static content and never meets the
+   hidden state at all. The <noscript> below un-hides it when scripts are off. */
+@media (prefers-reduced-motion:no-preference){.reveal{opacity:0;transform:translateY(18px)}}
 </style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="stylesheet" href="assets/css/site.css">
 <script type="application/ld+json">
 {
@@ -85,7 +93,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 
 <!--
   Header, mobile nav overlay (#mobile-overlay), and <footer class="site-footer">
-  below are intentionally byte-identical across all 5 HTML pages — this is a
+  below are intentionally byte-identical across all 6 HTML pages — this is a
   static site with no shared templates/includes, so keep them in sync by hand
   when editing. Only the per-page `aria-current="page"` attribute differs.
   Every icon/logo used anywhere on the site is its own file under assets/img/
@@ -100,6 +108,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
     <a class="brand" href="index.html" aria-label="MyFy Premier home"><img src="assets/img/logo-myfy.svg" alt="" fetchpriority="high" decoding="async"></a>
     <span class="powered"><span class="powered-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" alt="" decoding="async"></a></span>
     <span class="header-spacer"></span>
+    <a class="header-phone" href="tel:+15024984212,,1000" aria-label="Call us at 502-498-4212 extension 1000"><img src="assets/img/icon-phone.svg" alt="" decoding="async"><span class="header-phone-text">502-498-4212 ext 1000</span></a>
   </div>
   <nav class="nav-bar" aria-label="Primary">
     <div class="container">
@@ -209,7 +218,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
         <!-- type="email" alone accepts "name@localhost" (no dot, no TLD). The pattern adds
              the dot-and-TLD requirement on top of the browser's own @ check. -->
         <div class="field"><label for="f-email">Email <span class="req" aria-hidden="true">*</span></label><input id="f-email" type="email" name="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}" title="Enter a valid email address, for example name@example.com" required></div>
-        <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="Message"></textarea></div>
+        <div class="field"><label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label><textarea id="f-msg" name="Message" required></textarea></div>
         <button class="btn btn-gold" type="submit">Request Private Consultation</button>
         <!-- Filled in by site.js once the request settles. Empty (and so silent to
              screen readers) until then. -->
