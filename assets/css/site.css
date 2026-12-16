@@ -280,13 +280,28 @@ body.menu-open .site-header{z-index:130}
    JSON-LD both read the DOM, and a question whose answer is behind a toggle is
    worth less for that than one that simply reads as a statement. Two columns on
    desktop so a long list does not become a wall. */
-.faq{display:grid;grid-template-columns:1fr 1fr;gap:34px 48px;margin-top:8px;text-align:left}
-.faq-item{min-width:0}
-.faq-q{font-family:var(--serif);font-weight:400;font-size:1.25rem;color:var(--dark);margin:0 0 .4em;line-height:1.3}
-.faq-a{font-size:1rem;line-height:1.65;color:var(--ink);margin:0}
+/* One full-width column of rows rather than two columns of blocks: collapsed,
+   each question is a single line, and a stack of them is far calmer than a wall
+   of answers, which is the whole point of collapsing them. */
+.faq{max-width:900px;margin:8px auto 0;text-align:left;border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{font-family:var(--serif);font-weight:400;font-size:1.2rem;color:var(--dark);line-height:1.35;
+  display:flex;align-items:flex-start;gap:18px;justify-content:space-between;
+  padding:20px 2px;cursor:pointer;list-style:none;transition:color .15s}
+.faq-q::-webkit-details-marker{display:none}
+.faq-q:hover{color:var(--teal)}
+.faq-q:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+/* Chevron drawn in CSS rather than added as another icon file, since it is a
+   control affordance rather than brand furniture. Rotates to point up when open. */
+.faq-q::after{content:"";flex:none;width:9px;height:9px;margin-top:.45em;
+  border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);
+  transform:rotate(45deg);transform-origin:center;transition:transform .2s}
+.faq-item[open] > .faq-q::after{transform:rotate(-135deg)}
+.faq-a{font-size:1rem;line-height:1.65;color:var(--ink);margin:0;padding:0 34px 22px 2px}
+@media (prefers-reduced-motion:reduce){.faq-q::after{transition:none}}
 .faq-a a{color:var(--link);text-decoration:underline}
 .faq-a a:hover{color:var(--teal)}
-.faq-note{color:var(--muted);font-size:.84rem;line-height:1.6;margin:30px auto 0;max-width:900px;text-align:center}
+.faq-note{color:var(--muted);font-size:.84rem;line-height:1.6;margin:26px auto 0;max-width:900px;text-align:center}
 
 /* ---------- Trust badges ---------- */
 /* column-gap is the space between logos on the same line; row-gap (kept small and
@@ -500,8 +515,7 @@ body.menu-open .site-header{z-index:130}
   .header-phone .header-phone-text{display:none}
   .header-phone img{height:22px;width:22px}
   .powered{display:none}
-  .testimonials,.steps,.officers,.program-list{grid-template-columns:1fr;gap:28px}
-  .faq{grid-template-columns:1fr;gap:26px}
+  .testimonials,.steps,.officers,.program-list{grid-template-columns:1fr;gap:28px}
   .officers{margin-top:48px}
   /* Every consumer of --space-block (.hero-sub, .mt-btn, .note, .feature, .feat3-head,
      .step — see the token comment in :root) drops from 2.5rem to 2rem together. */
