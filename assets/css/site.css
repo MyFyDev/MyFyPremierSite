@@ -12,7 +12,13 @@
 
 /* ---------- Tokens (sampled from the live site) ---------- */
 :root{
-  --dark:#183131;          /* deep teal-green (headings on light, dark sections) */
+  --dark:#183131;          /* deep teal-green (headings on light, header, footer) */
+  /* Content bands sit one step lighter than the header and footer, so a dark
+     section reads as part of the page rather than as more chrome. Matters most
+     at the foot of the programme pages, where a dark Testimonials band, a white
+     trust row and the dark footer would otherwise stack two identical slabs
+     either side of a white gap. 18% of --teal mixed into --dark. */
+  --dark-band:#1f3f3e;
   --teal:#3e7e7b;          /* nav bar */
   --gold:#c8a168;          /* dividers / accents (rgb 200,161,104) */
   --gold-btn:#e5c69c;      /* tan buttons (rgb 229,198,156) */
@@ -161,7 +167,7 @@ body.menu-open .site-header{z-index:130}
 
 /* ---------- Sections ---------- */
 .section{padding:clamp(46px,6vw,64px) 0}
-.section-dark{background:var(--dark);color:#e9efed}
+.section-dark{background:var(--dark-band);color:#e9efed}
 /* Contact page has no hero image, but its dark intro band should still match the
    hero height/vertical-centering used on the other pages, at every screen size */
 .section-dark.center{min-height:var(--hero-h);display:flex;align-items:center;justify-content:center}
@@ -207,7 +213,7 @@ body.menu-open .site-header{z-index:130}
 /* ---------- Yacht: brand mark watermark on the dark Experience band ---------- */
 /* Scoped (does NOT touch shared .section-dark, which the contact page uses).
    Matches Figma node 3:2927 exactly: mark centered, full section height, width auto (not stretched/cover) */
-.section-dark.exp-watermark{background:var(--dark) url('../img/experience-watermark.svg') center/auto 100% no-repeat}
+.section-dark.exp-watermark{background:var(--dark-band) url('../img/experience-watermark.svg') center/auto 100% no-repeat}
 /* Yacht: brand mark watermark behind "Our Process is Easy" — matches Figma node 3:3093 exactly:
    bg rgba(218,208,195,.1), mark centered, full section height, width auto (not stretched/cover) */
 .section-tint.process-watermark{background:#f4f6f5 url('../img/process-watermark.svg') center/auto 100% no-repeat}
