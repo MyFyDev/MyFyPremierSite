@@ -210,7 +210,7 @@ body.menu-open .site-header{z-index:130}
 .section-dark.exp-watermark{background:var(--dark) url('../img/experience-watermark.svg') center/auto 100% no-repeat}
 /* Yacht: brand mark watermark behind "Our Process is Easy" — matches Figma node 3:3093 exactly:
    bg rgba(218,208,195,.1), mark centered, full section height, width auto (not stretched/cover) */
-.section-tint.process-watermark{background:rgba(218,208,195,.1) url('../img/process-watermark.svg') center/auto 100% no-repeat}
+.section-tint.process-watermark{background:#f4f6f5 url('../img/process-watermark.svg') center/auto 100% no-repeat}
 
 /* ---------- Testimonials ---------- */
 /* Same structure everywhere: quote, then the icon, then the name */
@@ -219,6 +219,14 @@ body.menu-open .site-header{z-index:130}
 .testimonial .quote{color:var(--ink);font-size:1rem;margin-bottom:1.5rem}
 .testimonial .mark{width:1.5rem;height:1.5rem;margin:0 auto 1.5rem}
 .testimonial .who{font-family:var(--serif);font-weight:400;font-size:1.375rem;color:var(--dark);margin-bottom:0}
+/* Testimonials on a dark band (programme pages only). The quote and name
+   colours above are set for light sections, so they are re-stated here
+   rather than changed globally: the home page keeps its testimonials on
+   tint, because its dark Features band sits directly above them and two
+   dark bands in a row would collide. The gold quote mark needs no variant,
+   it is already gold and reads on emerald. */
+.section-dark .testimonial .quote{color:#fff}
+.section-dark .testimonial .who{color:var(--gold-btn)}
 
 /* ---------- Program (yacht) ---------- */
 .program-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 36px;margin:10px 0 0;list-style:none;padding:0}
