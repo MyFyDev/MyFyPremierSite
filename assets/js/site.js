@@ -571,3 +571,79 @@
 
   Array.prototype.forEach.call(items, function (el) { observer.observe(el); });
 })();
+
+/* ---------------------------------------------------------------------------
+   FAQ accordion
+   <details> toggles instantly: the browser flips the panel between rendered
+   and not rendered, so there is nothing for CSS alone to transition. This
+   intercepts the click, keeps the panel in the DOM for the length of the
+   animation, and slides height, padding-bottom and opacity together.
+   Progressive throughout: with JavaScript off, without the Web Animations
+   API, or when the visitor has asked for reduced motion, the native instant
+   toggle is left exactly as it is.
+--------------------------------------------------------------------------- */
+(function () {
+  var items = document.querySelectorAll("details.faq-item");
+  if (!items.length) return;
+  if (typeof document.createElement("div").animate !== "function") return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var DURATION = 280;
+  var EASING = "cubic-bezier(.4,0,.2,1)";
+
+  Array.prototype.forEach.call(items, function (item) {
+    var panel = item.querySelector(".faq-a");
+    var summary = item.querySelector("summary");
+    if (!panel || !summary) return;
+
+    var running = null;
+
+    /* Detaches any animation still in flight and drops every inline style this
+       module sets, so the next measurement reads the values in site.css. */
+    function reset() {
+      if (running) {
+        running.onfinish = null;
+        running.cancel();
+        running = null;
+      }
+      panel.style.overflow = "";
+      panel.style.height = "";
+      panel.style.paddingBottom = "";
+      panel.style.opacity = "";
+    }
+
+    function slide(opening, fromHeight) {
+      var shut = { height: "0px", paddingBottom: "0px", opacity: 0 };
+      var full = {
+        height: panel.offsetHeight + "px",
+        paddingBottom: window.getComputedStyle(panel).paddingBottom,
+        opacity: 1
+      };
+      var frames = opening ? [shut, full] : [full, shut];
+      /* A re-click mid-slide carries on from where the panel actually is,
+         rather than snapping to full height first. */
+      if (fromHeight !== null) frames[0].height = fromHeight + "px";
+
+      panel.style.overflow = "hidden";
+      running = panel.animate(frames, { duration: DURATION, easing: EASING, fill: "forwards" });
+      running.onfinish = function () {
+        /* Hide first, then release the held end state, so a closing panel
+           never flashes back to full height for a frame. */
+        if (!opening) item.open = false;
+        reset();
+      };
+    }
+
+    summary.addEventListener("click", function (event) {
+      event.preventDefault();
+      var height = running ? panel.getBoundingClientRect().height : null;
+      reset();
+      if (item.open) {
+        slide(false, height);   // the panel stays open until the slide finishes
+      } else {
+        item.open = true;       // it has to be rendered before it can be measured
+        slide(true, height);
+      }
+    });
+  });
+})();
