@@ -269,7 +269,12 @@ body.menu-open .site-header{z-index:130}
 .trust img{height:56px;width:auto;object-fit:contain}
 
 /* ---------- Officers ---------- */
-.officers{display:grid;grid-template-columns:repeat(5,1fr);gap:32px;margin-top:64px}
+/* Three across, with any leftovers centred under them rather than hanging to
+   the left: with five people that reads as a deliberate 3 + 2. Flex rather than
+   grid precisely for that centring, which also keeps the last row balanced
+   whoever joins or leaves the team. */
+.officers{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;margin-top:64px}
+.officers > .officer{flex:0 0 calc((100% - 64px) / 3)}
 .officer{text-align:center}
 .officer img{width:175px;height:175px;border-radius:50%;object-fit:cover;margin:0 auto 18px}
 .officer h3{margin-bottom:.1em}
@@ -438,11 +443,10 @@ body.menu-open .site-header{z-index:130}
 @media (max-width:1300px){
   .trust{column-gap:9%}
 }
-/* .officers is 5-up and needs more room to stay in one row than the 3-up blocks
-   below, so it gets its own, wider breakpoint. It drops to 3 rather than 2 so
-   five people split 3+2 instead of leaving one on a row of its own. */
+/* .loan-cards is 4-up and needs more room than the 3-up blocks below, so it
+   gets its own, wider breakpoint before dropping to 2 columns. (.officers no
+   longer needs one: it is 3-across at every width above the mobile stack.) */
 @media (max-width:1260px){
-  .officers{grid-template-columns:repeat(3,1fr);gap:34px}
   .loan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:900px){
@@ -469,6 +473,7 @@ body.menu-open .site-header{z-index:130}
   .header-phone img{height:22px;width:22px}
   .powered{display:none}
   .testimonials,.steps,.officers,.program-list{grid-template-columns:1fr;gap:28px}
+  .officers > .officer{flex-basis:100%}
   .officers{margin-top:48px}
   /* Every consumer of --space-block (.hero-sub, .mt-btn, .note, .feature, .feat3-head,
      .step — see the token comment in :root) drops from 2.5rem to 2rem together. */
