@@ -52,6 +52,10 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;
   font-size:16px;line-height:1.5;letter-spacing:.5px;overflow-x:hidden}
 img,svg,video{max-width:100%;display:block}
+/* <picture> is only a wrapper for the WebP <source>: display:contents takes its
+   box out of the layout entirely, so every img inside one lays out exactly as it
+   did before it was wrapped, and no rule below needs a picture variant. */
+picture{display:contents}
 a{color:inherit;text-decoration:none}
 /* Browsers don't inherit font into form controls by default (they use the OS's
    UI font instead) — reset it here once so no <button>/<input>/<select> can

@@ -84,7 +84,7 @@ const NOT_FOUND = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | MyFy Premier</title>
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/svg+xml" href="/assets/img/25a1a4_04eaa099d2434d459ed9840a1c580ee4.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon-myfy.svg">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#183131;color:#fff;font-family:Lato,-apple-system,'Segoe UI',Arial,sans-serif;text-align:center}
 main{padding:2rem;max-width:32rem}
