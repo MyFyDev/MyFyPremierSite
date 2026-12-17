@@ -246,6 +246,11 @@ body.menu-open .site-header{z-index:130}
 
 /* ---------- Loan cards (yacht) — 5 cards, 3 per row ---------- */
 .loan-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;justify-content:center}
+/* Two-card rate grids. The four-column default would strand two empty tracks
+   and leave the pair hugging the left edge, so a two-card grid sizes its own
+   tracks; .loan-cards already centres them. Both program pages use this now
+   that one flat APR covers every loan size. */
+.loan-cards.loan-cards-2{grid-template-columns:repeat(2,minmax(0,340px))}
 .loan-card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:8px;padding:28px 30px;background:#fff;box-shadow:0 8px 24px rgba(20,40,40,.06)}
 .loan-card .tier{color:var(--muted);font-size:.95rem;margin:0 0 4px}
 .loan-card .apr{font-family:var(--serif);font-weight:700;font-size:2rem;color:var(--dark);margin:0 0 2px}
@@ -555,6 +560,7 @@ body.menu-open .site-header{z-index:130}
 }
 @media (max-width:600px){
   .loan-cards{grid-template-columns:1fr;max-width:420px}
+  .loan-cards.loan-cards-2{grid-template-columns:1fr}
   .calc-fields{grid-template-columns:1fr}
   .calc-result .calc-amount{font-size:2.5rem}
 }
