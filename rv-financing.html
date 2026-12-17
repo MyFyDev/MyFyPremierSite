@@ -13,11 +13,11 @@
 <meta property="og:url" content="https://www.myfypremier.com/rv-financing.html">
 <meta property="og:title" content="RV Financing | MyFy Premier">
 <meta property="og:description" content="Concierge financing for luxury motorcoaches and RVs. Private party and dealer purchases, LLC and trust ownership, with a dedicated finance expert.">
-<meta property="og:image" content="https://www.myfypremier.com/assets/img/rv-hero-beach.jpg">
+<meta property="og:image" content="https://www.myfypremier.com/assets/img/rv-hero-road.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="RV Financing | MyFy Premier">
 <meta name="twitter:description" content="Concierge financing for luxury motorcoaches and RVs. Private party and dealer purchases, LLC and trust ownership, with a dedicated finance expert.">
-<meta name="twitter:image" content="https://www.myfypremier.com/assets/img/rv-hero-beach.jpg">
+<meta name="twitter:image" content="https://www.myfypremier.com/assets/img/rv-hero-road.jpg">
 <link rel="preload" href="assets/fonts/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/2hXzmNaFRuKTSBR9nRGO-A.woff2" as="font" type="font/woff2" crossorigin>
 <style id="critical-css">
@@ -220,7 +220,16 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 <main id="main-content" tabindex="-1">
 
 <section class="hero">
-  <picture><source srcset="assets/img/rv-hero-beach.webp" type="image/webp"><img class="hero-media" src="assets/img/rv-hero-beach.jpg" width="1920" height="960" alt="Motorhome parked between palm trees on a beach" fetchpriority="high" decoding="async"></picture>
+  <!-- Art-directed hero. Under 750px the hero box is nearly square, so a centre
+       slice of the wide crop would land beside the coach and show only road. The
+       mobile sources are a separate square crop centred on the vehicle. 750px is
+       the breakpoint site.css already uses everywhere else. -->
+  <picture>
+    <source media="(max-width:750px)" srcset="assets/img/rv-hero-road-mobile.webp" type="image/webp">
+    <source media="(max-width:750px)" srcset="assets/img/rv-hero-road-mobile.jpg">
+    <source srcset="assets/img/rv-hero-road.webp" type="image/webp">
+    <img class="hero-media" src="assets/img/rv-hero-road.jpg" width="1920" height="960" alt="Motorhome on a forest road at sunrise" fetchpriority="high" decoding="async">
+  </picture>
   <div class="hero-inner">
     <h1 class="hero-title">RV Financing</h1>
     <p class="hero-sub">For Those Who Travel Without Compromise</p>
