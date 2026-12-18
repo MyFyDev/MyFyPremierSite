@@ -12,7 +12,13 @@
 
 /* ---------- Tokens (sampled from the live site) ---------- */
 :root{
-  --dark:#183131;          /* deep teal-green (headings on light, dark sections) */
+  --dark:#183131;          /* deep teal-green (headings on light, header, footer) */
+  /* Content bands sit one step lighter than the header and footer, so a dark
+     section reads as part of the page rather than as more chrome. Matters most
+     at the foot of the programme pages, where a dark Testimonials band, a white
+     trust row and the dark footer would otherwise stack two identical slabs
+     either side of a white gap. 18% of --teal mixed into --dark. */
+  --dark-band:#1f3f3e;
   --teal:#3e7e7b;          /* nav bar */
   --gold:#c8a168;          /* dividers / accents (rgb 200,161,104) */
   --gold-btn:#e5c69c;      /* tan buttons (rgb 229,198,156) */
@@ -46,6 +52,10 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;
   font-size:16px;line-height:1.5;letter-spacing:.5px;overflow-x:hidden}
 img,svg,video{max-width:100%;display:block}
+/* <picture> is only a wrapper for the WebP <source>: display:contents takes its
+   box out of the layout entirely, so every img inside one lays out exactly as it
+   did before it was wrapped, and no rule below needs a picture variant. */
+picture{display:contents}
 a{color:inherit;text-decoration:none}
 /* Browsers don't inherit font into form controls by default (they use the OS's
    UI font instead) — reset it here once so no <button>/<input>/<select> can
@@ -94,6 +104,13 @@ p{margin:0 0 1em}
 .mfu-link:hover{opacity:.8}
 .powered .mfu-link{padding:6px 8px;margin:-6px -8px}
 .header-spacer{flex:1}
+/* Tap-to-call in the header. On a purchase this size a lot of buyers want a
+   person, and the number was previously only in the footer. Below 750px it
+   collapses to the icon alone (the number will not fit beside the logo and the
+   hamburger) and keeps a 44px tap target. */
+.header-phone{display:flex;align-items:center;gap:9px;color:var(--gold-btn);font-size:15px;letter-spacing:.3px;white-space:nowrap;transition:color .2s}
+.header-phone img{height:17px;width:17px;flex:none}
+.header-phone:hover{color:#fff}
 
 /* desktop teal nav bar */
 .nav-bar{background:var(--teal);border-bottom:4px solid var(--gold)}
@@ -154,7 +171,7 @@ body.menu-open .site-header{z-index:130}
 
 /* ---------- Sections ---------- */
 .section{padding:clamp(46px,6vw,64px) 0}
-.section-dark{background:var(--dark);color:#e9efed}
+.section-dark{background:var(--dark-band);color:#e9efed}
 /* Contact page has no hero image, but its dark intro band should still match the
    hero height/vertical-centering used on the other pages, at every screen size */
 .section-dark.center{min-height:var(--hero-h);display:flex;align-items:center;justify-content:center}
@@ -200,10 +217,10 @@ body.menu-open .site-header{z-index:130}
 /* ---------- Yacht: brand mark watermark on the dark Experience band ---------- */
 /* Scoped (does NOT touch shared .section-dark, which the contact page uses).
    Matches Figma node 3:2927 exactly: mark centered, full section height, width auto (not stretched/cover) */
-.section-dark.exp-watermark{background:var(--dark) url('../img/experience-watermark.svg') center/auto 100% no-repeat}
+.section-dark.exp-watermark{background:var(--dark-band) url('../img/experience-watermark.svg') center/auto 100% no-repeat}
 /* Yacht: brand mark watermark behind "Our Process is Easy" — matches Figma node 3:3093 exactly:
    bg rgba(218,208,195,.1), mark centered, full section height, width auto (not stretched/cover) */
-.section-tint.process-watermark{background:rgba(218,208,195,.1) url('../img/process-watermark.svg') center/auto 100% no-repeat}
+.section-tint.process-watermark{background:#f4f6f5 url('../img/process-watermark.svg') center/auto 100% no-repeat}
 
 /* ---------- Testimonials ---------- */
 /* Same structure everywhere: quote, then the icon, then the name */
@@ -212,6 +229,14 @@ body.menu-open .site-header{z-index:130}
 .testimonial .quote{color:var(--ink);font-size:1rem;margin-bottom:1.5rem}
 .testimonial .mark{width:1.5rem;height:1.5rem;margin:0 auto 1.5rem}
 .testimonial .who{font-family:var(--serif);font-weight:400;font-size:1.375rem;color:var(--dark);margin-bottom:0}
+/* Testimonials on a dark band (programme pages only). The quote and name
+   colours above are set for light sections, so they are re-stated here
+   rather than changed globally: the home page keeps its testimonials on
+   tint, because its dark Features band sits directly above them and two
+   dark bands in a row would collide. The gold quote mark needs no variant,
+   it is already gold and reads on emerald. */
+.section-dark .testimonial .quote{color:#fff}
+.section-dark .testimonial .who{color:var(--gold-btn)}
 
 /* ---------- Program (yacht) ---------- */
 .program-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 36px;margin:10px 0 0;list-style:none;padding:0}
@@ -254,6 +279,39 @@ body.menu-open .site-header{z-index:130}
 .step h3{margin:0}
 .step p{color:#3a3a3a;font-size:1rem;margin:0}
 
+/* ---------- FAQ ---------- */
+/* Answers are visible rather than collapsed: answer engines and the FAQPage
+   JSON-LD both read the DOM, and a question whose answer is behind a toggle is
+   worth less for that than one that simply reads as a statement. Two columns on
+   desktop so a long list does not become a wall. */
+/* One full-width column of rows rather than two columns of blocks: collapsed,
+   each question is a single line, and a stack of them is far calmer than a wall
+   of answers, which is the whole point of collapsing them. */
+.faq{max-width:900px;margin:8px auto 0;text-align:left;border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{font-family:var(--serif);font-weight:400;font-size:1.2rem;color:var(--dark);line-height:1.35;
+  display:flex;align-items:flex-start;gap:18px;justify-content:space-between;
+  padding:20px 2px;cursor:pointer;list-style:none;transition:color .15s}
+.faq-q::-webkit-details-marker{display:none}
+.faq-q:hover{color:var(--teal)}
+.faq-q:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+/* Chevron drawn in CSS rather than added as another icon file, since it is a
+   control affordance rather than brand furniture. Rotates to point up when open. */
+.faq-q::after{content:"";flex:none;width:9px;height:9px;margin-top:.45em;
+  border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);
+  transform:rotate(45deg);transform-origin:center;transition:transform .26s cubic-bezier(.4,0,.2,1)}
+.faq-item[open] > .faq-q::after{transform:rotate(-135deg)}
+/* The open/close slide is driven by JS (assets/js/site.js, "FAQ accordion"),
+   because <details> flips display on its own and CSS alone cannot transition
+   that. The script animates height, padding-bottom and opacity together, and
+   sets overflow:hidden only for the duration of each animation. Without JS the
+   panel still opens and closes, just instantly. */
+.faq-a{font-size:1rem;line-height:1.65;color:var(--ink);margin:0;padding:0 34px 22px 2px}
+@media (prefers-reduced-motion:reduce){.faq-q::after{transition:none}}
+.faq-a a{color:var(--link);text-decoration:underline}
+.faq-a a:hover{color:var(--teal)}
+.faq-note{color:var(--muted);font-size:.84rem;line-height:1.6;margin:26px auto 0;max-width:900px;text-align:center}
+
 /* ---------- Trust badges ---------- */
 /* column-gap is the space between logos on the same line; row-gap (kept small and
    constant) only ever matters if logos wrap to a second line, so a wrap never opens
@@ -262,7 +320,7 @@ body.menu-open .site-header{z-index:130}
 .trust img{height:56px;width:auto;object-fit:contain}
 
 /* ---------- Officers ---------- */
-.officers{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:64px}
+.officers{display:grid;grid-template-columns:repeat(5,1fr);gap:32px;margin-top:64px}
 .officer{text-align:center}
 .officer img{width:175px;height:175px;border-radius:50%;object-fit:cover;margin:0 auto 18px}
 .officer h3{margin-bottom:.1em}
@@ -338,10 +396,15 @@ body.menu-open .site-header{z-index:130}
    to 3 lines. Legal pages lean on short clauses/lists more than dense prose, so the
    readability cost of the extra width is small and worth it for the headline. */
 .prose{max-width:1000px;margin:0 auto;overflow-wrap:break-word}
-/* Legal-page headings defer to the shared h1/h2/h3 scale; left-aligned here vs. centered elsewhere */
-.prose h1{text-align:left;margin-bottom:.5em}
-.prose h2{margin:1.4em 0 .4em}
-.prose h3{margin:1.3em 0 .35em}
+/* Legal pages are documents, not landing pages, so they run on their own
+   heading scale instead of the shared one: the shared scale is built around a
+   5.25rem hero h1, which on a page of clauses dwarfs everything under it. The
+   h1 here matches the 2.75rem section titles used everywhere else on the site,
+   and h2/h3 step down from it so the document keeps a visible hierarchy.
+   Left-aligned here, against centred elsewhere. */
+.prose h1{text-align:left;margin-bottom:.5em;font-size:2.75rem}
+.prose h2{margin:1.4em 0 .4em;font-size:1.75rem}
+.prose h3{margin:1.3em 0 .35em;font-size:1.375rem}
 .prose p,.prose li{color:#2c3a39;font-size:1rem}
 .prose ul{padding-left:1.2em}
 .prose a{color:var(--link);text-decoration:underline;overflow-wrap:anywhere}
@@ -350,7 +413,12 @@ body.menu-open .site-header{z-index:130}
 /* Live footer renders ALL text in the tan-gold (#e5c69c) on the dark teal */
 .site-footer{background:var(--dark);color:var(--gold-btn);padding:50px 0 34px}
 /* Top band: 2 columns — links (left) | address (far right) */
-.footer-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+/* Three columns on one line: links left, brand centre, address right. The
+   brand block used to sit in a second row below the other two, which read as
+   a stray third level rather than part of the same row. The dividing rule
+   above the disclaimers lives here now, since it used to belong to
+   .footer-poweredby. */
+.footer-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:40px;align-items:start;padding-bottom:2.5rem;border-bottom:1px solid rgba(255,255,255,.16)}
 .footer-nav{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .footer-nav a{color:var(--gold-btn);font-size:1rem}
 .footer-nav a:hover{color:#fff}
@@ -363,9 +431,9 @@ body.menu-open .site-header{z-index:130}
 .footer-phone{font-size:1rem;margin:8px 0 0}
 .footer-col-brand address a:hover,.footer-phone a:hover{color:#fff}
 /* Centered below the grid: MyFy Premier logo + copyright, then (3rem below) "Powered by" + MFUSA logo + Trustpilot */
-.footer-poweredby{display:flex;flex-direction:column;align-items:center;margin-top:30px;padding:2rem 0 3rem;border-bottom:1px solid rgba(255,255,255,.16)}
+.footer-poweredby{display:flex;flex-direction:column;align-items:center}
 .footer-brand-group{display:flex;flex-direction:column;align-items:center;gap:2px}
-.footer-mfu-group{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:3rem}
+.footer-mfu-group{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:1.75rem}
 .footer-mfu-row{display:flex;align-items:center;gap:0px}
 .footer-mfu-group img{height:37px;width:auto}
 .footer-mfu-group .mfu-link{padding:4px 6px}
@@ -391,23 +459,64 @@ body.menu-open .site-header{z-index:130}
    row's content is ~1071px wide — wider than the ~900-1200px container this site
    renders at on a laptop/tablet, which forced the 4th (BBB) logo to wrap. Only
    column-gap changes here; row-gap is already a constant 34px on the base rule. */
+
+/* ---------- Payment calculator (yacht / RV) ---------- */
+/* Sits straight after the rate cards: the reader has just taken in an APR and a
+   payment-per-$1,000 and is doing the arithmetic in their head anyway. The Apply
+   button lives inside the panel so the next step is where the answer appears. */
+.calc{max-width:980px;margin:0 auto}
+.calc-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:40px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:8px;padding:34px 36px;box-shadow:0 8px 24px rgba(20,40,40,.06)}
+.calc-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 22px}
+.calc-field{display:flex;flex-direction:column;min-width:0}
+.calc-field.calc-field-wide{grid-column:1 / -1}
+.calc-field label{font-size:.82rem;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.calc-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;background:#fff;transition:border-color .2s}
+.calc-input:focus-within{border-color:var(--teal)}
+.calc-input .affix{padding:0 0 0 12px;color:var(--muted);font-size:1rem;flex:none}
+.calc-input .affix-end{padding:0 12px 0 0}
+.calc-input input,.calc-input select{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--sans);font-size:1rem;color:var(--ink);padding:12px;letter-spacing:.3px}
+.calc-input select{cursor:pointer;padding-right:8px}
+.calc-result{text-align:center;border-left:1px solid var(--line);padding-left:36px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.calc-result .calc-result-label{color:var(--muted);font-size:.82rem;letter-spacing:.6px;text-transform:uppercase;margin:0 0 10px}
+.calc-result .calc-amount{font-family:var(--serif);font-weight:400;font-size:3rem;color:var(--dark);margin:0;line-height:1.05;font-variant-numeric:lining-nums proportional-nums}
+.calc-result .calc-per{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+.calc-result .btn{margin-top:22px}
+.calc-error{color:#9a3434;font-size:.85rem;margin:10px 0 0;min-height:1.1em}
+/* Illustration-only language is required here, not decorative: this panel shows
+   a number that is not an offer. Keep it directly under the panel, not hidden. */
+.calc-note{color:var(--muted);font-size:.84rem;line-height:1.6;margin:18px auto 0;max-width:980px;text-align:center}
+
+/* ---------- Scroll-reveal (home team) ---------- */
+/* The hidden state lives in each page's inlined critical CSS so cards never
+   flash in before the observer runs, and is wrapped in prefers-reduced-motion
+   so people who asked for less motion simply get static content. A <noscript>
+   override in the head un-hides everything when scripts are off. */
+@media (prefers-reduced-motion:no-preference){
+  .reveal{transition:opacity .62s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1)}
+  .reveal.is-in{opacity:1;transform:none}
+}
+
 @media (max-width:1300px){
   .trust{column-gap:9%}
 }
-/* .officers is 4-up and needs more room to stay in one row than the 3-up blocks
-   below, so it gets its own, wider breakpoint before dropping to 2 columns. */
+/* .officers is 5-up and needs more room to stay in one row than the 3-up blocks
+   below, so it gets its own, wider breakpoint. It drops to 3 rather than 2 so
+   five people split 3+2 instead of leaving one on a row of its own. */
 @media (max-width:1260px){
-  .officers{grid-template-columns:1fr 1fr;gap:34px}
+  .officers{grid-template-columns:repeat(3,1fr);gap:34px}
   .loan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:900px){
   .testimonials,.steps{grid-template-columns:1fr 1fr;gap:34px}
+  .calc-grid{grid-template-columns:1fr;gap:28px;padding:28px 24px}
+  .calc-result{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:26px}
   .loan-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .program-list{grid-template-columns:1fr 1fr}
   .contact-grid{grid-template-columns:1fr;gap:36px}
 }
 @media (max-width:750px){
   h1{font-size:4rem}
+  .prose h1{font-size:2.25rem}
   h2{font-size:2.75rem}
   h3{font-size:1.5625rem}
   h4,h5,h6{font-size:1.25rem}
@@ -417,8 +526,11 @@ body.menu-open .site-header{z-index:130}
   .site-header{border-bottom:4px solid var(--gold)}
   .hamburger{display:flex}
   .header-top{padding-right:74px}
+  .header-phone{gap:0;min-width:44px;min-height:44px;justify-content:center}
+  .header-phone .header-phone-text{display:none}
+  .header-phone img{height:22px;width:22px}
   .powered{display:none}
-  .testimonials,.steps,.officers,.program-list{grid-template-columns:1fr;gap:28px}
+  .testimonials,.steps,.officers,.program-list{grid-template-columns:1fr;gap:28px}
   .officers{margin-top:48px}
   /* Every consumer of --space-block (.hero-sub, .mt-btn, .note, .feature, .feat3-head,
      .step — see the token comment in :root) drops from 2.5rem to 2rem together. */
@@ -443,6 +555,8 @@ body.menu-open .site-header{z-index:130}
 }
 @media (max-width:600px){
   .loan-cards{grid-template-columns:1fr;max-width:420px}
+  .calc-fields{grid-template-columns:1fr}
+  .calc-result .calc-amount{font-size:2.5rem}
 }
 @media (max-width:420px){
   .brand img{height:48px}

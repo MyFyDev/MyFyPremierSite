@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luxury RV & Yacht Loans | MyFy Premier</title>
 <meta name="description" content="Luxury Yacht and RV financing with concierge-level service and the best rates available.">
-<link rel="icon" type="image/svg+xml" href="assets/img/25a1a4_04eaa099d2434d459ed9840a1c580ee4.svg">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon-myfy.svg">
 <link rel="canonical" href="https://www.myfypremier.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MyFy Premier">
@@ -13,11 +13,12 @@
 <meta property="og:url" content="https://www.myfypremier.com/">
 <meta property="og:title" content="MyFy Premier | Luxury RV & Yacht Loans">
 <meta property="og:description" content="Luxury Yacht and RV financing with concierge-level service and the best rates available.">
-<meta property="og:image" content="https://www.myfypremier.com/assets/img/25a1a4_033a51e72da24d00a88b202e181a2b8cf000.jpg">
+<meta property="og:image" content="https://www.myfypremier.com/assets/img/hero-poster-home.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MyFy Premier | Luxury RV & Yacht Loans">
 <meta name="twitter:description" content="Luxury Yacht and RV financing with concierge-level service and the best rates available.">
-<meta name="twitter:image" content="https://www.myfypremier.com/assets/img/25a1a4_033a51e72da24d00a88b202e181a2b8cf000.jpg">
+<meta name="twitter:image" content="https://www.myfypremier.com/assets/img/hero-poster-home.jpg">
+<link rel="preload" href="assets/img/hero-poster-home.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="assets/fonts/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/2hXzmNaFRuKTSBR9nRGO-A.woff2" as="font" type="font/woff2" crossorigin>
 <style id="critical-css">
@@ -25,11 +26,12 @@
    sizing are correct BEFORE site.css loads (prevents a flash of unstyled content,
    e.g. the logo rendering full-size on white). Mirrors assets/css/site.css; if you
    change the header/nav/hero/footer or the brand tokens there, update this too.
-   This block is byte-identical in all 5 pages' <head>. */
+   This block is byte-identical in all 6 pages' <head>. */
 :root{--dark:#183131;--teal:#3e7e7b;--gold:#c8a168;--gold-btn:#e5c69c;--ink:#000;--serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;--maxw:1600px;--colw:91.4%;--hero-h:clamp(380px,46vw,520px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;font-size:16px;line-height:1.5;letter-spacing:.5px;overflow-x:hidden}
 img,svg,video{max-width:100%;display:block}
+picture{display:contents}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,h4,h5,h6{font-family:var(--serif);font-weight:400;line-height:1.18;margin:0 0 .35em;color:var(--dark);letter-spacing:.4px}
 h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
@@ -42,6 +44,8 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 .powered{display:flex;align-items:center;gap:10px;color:var(--gold-btn);font-size:13px}
 .powered img{height:37px;width:106px}
 .header-spacer{flex:1}
+.header-phone{display:flex;align-items:center;gap:9px;color:var(--gold-btn);font-size:15px;white-space:nowrap}
+.header-phone img{height:17px;width:17px;flex:none}
 .nav-bar{background:var(--teal);border-bottom:4px solid var(--gold)}
 .nav-bar .container{display:flex;align-items:center;height:56px}
 .nav-links{display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:0}
@@ -57,17 +61,33 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 .site-footer{background:var(--dark);color:var(--gold-btn)}
 .footer-logo-link img{height:78px;width:auto}
 .footer-mfu-group img{height:37px;width:auto}
-@media(max-width:750px){.nav-bar{display:none}.site-header{border-bottom:4px solid var(--gold)}.hamburger{display:flex;flex-direction:column;justify-content:center;gap:5px;position:absolute;top:24px;right:18px;width:44px;height:44px;background:transparent;border:0;padding:11px}.hamburger span{display:block;height:3px;width:100%;background:var(--gold-btn)}.header-top{padding-right:74px}.powered{display:none}}
+@media(max-width:750px){.nav-bar{display:none}.site-header{border-bottom:4px solid var(--gold)}.hamburger{display:flex;flex-direction:column;justify-content:center;gap:5px;position:absolute;top:24px;right:18px;width:44px;height:44px;background:transparent;border:0;padding:11px}.hamburger span{display:block;height:3px;width:100%;background:var(--gold-btn)}.header-top{padding-right:74px}.header-phone{gap:0;min-width:44px;min-height:44px;justify-content:center}.header-phone .header-phone-text{display:none}.header-phone img{height:22px;width:22px}.powered{display:none}}
 @media(max-width:420px){.brand img{height:48px}}
+/* Scroll-reveal start state. Here rather than in site.css so revealed items
+   never flash in before the observer runs. Behind prefers-reduced-motion, so
+   anyone who asked for less motion gets static content and never meets the
+   hidden state at all. The <noscript> below un-hides it when scripts are off. */
+@media (prefers-reduced-motion:no-preference){.reveal{opacity:0;transform:translateY(18px)}}
 </style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="stylesheet" href="assets/css/site.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "FinancialService",
+  "@id": "https://www.myfypremier.com/#organization",
   "name": "MyFy Premier",
   "url": "https://www.myfypremier.com/",
   "telephone": "+1-502-498-4212",
+  "parentOrganization": {
+    "@type": "Organization",
+    "name": "My Financing USA",
+    "url": "https://www.myfinancingusa.com/"
+  },
+  "sameAs": [
+    "https://www.myfinancingusa.com/",
+    "https://www.trustpilot.com/review/myfinancingusa.com"
+  ],
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "101 S 5th Street, Suite 2900",
@@ -78,6 +98,87 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "publisher": { "@id": "https://www.myfypremier.com/#organization" },
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I finance a boat or RV bought from a private seller?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. We finance private party purchases as well as dealer purchases, on both boats and RVs. A private party sale involves a little more paperwork than buying from a dealer, around title, payoff of any existing lien and the bill of sale, and your dedicated finance expert handles that with you rather than leaving it to you and the seller."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What credit score do I need to finance a boat or RV?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Our programs start at a minimum credit score of 550. Your score is one factor among several rather than a pass or fail on its own, and a stronger score generally earns a lower rate. All applications are subject to credit approval by participating lenders."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much should I expect to put down?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Most buyers should plan on 10% to 20% down. Where you land in that range depends on the unit, the amount you are financing and your credit profile, and your finance expert will tell you what to expect before you commit to anything."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What determines my interest rate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your APR is based on your credit score, the amount financed, the size of your down payment, the age of the unit, your state of residence and the term of the loan, among other factors. Program APRs currently range from 6.74% to 19.95%."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does the application take, and how quickly will I hear back?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The secure online application takes about five minutes. Approvals are typically same day. If anything in your file needs a closer look, your finance expert will tell you what is outstanding rather than leaving you waiting."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does applying affect my credit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Applying is a full credit application, not an estimate. If we need to approach more than one lender to find your loan, that can result in more than one hard inquiry on your report. We work to limit how many are made."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which states do you lend in?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We lend in every state except Hawaii."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the loan be held in an LLC or a trust?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Both boats and RVs can be financed in the name of an LLC or a trust, which is a common arrangement for buyers holding a vessel or coach through an entity for ownership or estate reasons."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you refinance an existing boat or RV loan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. We refinance both boat and RV loans. Refinancing is worth a conversation if your credit has improved since you bought, or if you are carrying a rate or a term that no longer suits you."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -85,7 +186,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 
 <!--
   Header, mobile nav overlay (#mobile-overlay), and <footer class="site-footer">
-  below are intentionally byte-identical across all 5 HTML pages — this is a
+  below are intentionally byte-identical across all 6 HTML pages — this is a
   static site with no shared templates/includes, so keep them in sync by hand
   when editing. Only the per-page `aria-current="page"` attribute differs.
   Every icon/logo used anywhere on the site is its own file under assets/img/
@@ -97,9 +198,10 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 -->
 <header class="site-header">
   <div class="header-top">
-    <a class="brand" href="index.html" aria-label="MyFy Premier home"><img src="assets/img/logo-myfy.svg" alt="" fetchpriority="high" decoding="async"></a>
-    <span class="powered"><span class="powered-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" alt="" decoding="async"></a></span>
+    <a class="brand" href="index.html" aria-label="MyFy Premier home"><img src="assets/img/logo-myfy.svg" width="2296" height="813" alt="" fetchpriority="high" decoding="async"></a>
+    <span class="powered"><span class="powered-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" width="479" height="139" alt="" decoding="async"></a></span>
     <span class="header-spacer"></span>
+    <a class="header-phone" href="tel:+15024984212,,1000" aria-label="Call us at 502-498-4212 extension 1000"><img src="assets/img/icon-phone.svg" width="24" height="24" alt="" decoding="async"><span class="header-phone-text">502-498-4212 ext 1000</span></a>
   </div>
   <nav class="nav-bar" aria-label="Primary">
     <div class="container">
@@ -119,17 +221,17 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
   <a href="yacht-financing.html" >Yacht Financing</a>
   <a href="contact-us.html" >Contact Us</a>
   <a class="btn-apply" href="https://www.myfy.us/premier" target="_blank" rel="noopener noreferrer" aria-label="Apply Now (opens in a new window)">Apply Now</a>
-  <div class="mobile-powered"><div class="mobile-powered-row"><span class="mobile-powered-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" alt="" loading="lazy" decoding="async"></a></div><p class="mobile-powered-trustpilot">See our reviews on <a href="https://www.trustpilot.com/review/myfinancingusa.com" target="_blank" rel="noopener noreferrer" aria-label="Trustpilot (opens in a new window)">Trustpilot</a></p></div>
+  <div class="mobile-powered"><div class="mobile-powered-row"><span class="mobile-powered-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" width="479" height="139" alt="" loading="lazy" decoding="async"></a></div><p class="mobile-powered-trustpilot">See our reviews on <a href="https://www.trustpilot.com/review/myfinancingusa.com" target="_blank" rel="noopener noreferrer" aria-label="Trustpilot (opens in a new window)">Trustpilot</a></p></div>
 </div>
 
 <main id="main-content" tabindex="-1">
 <section class="hero">
-  <video class="hero-media" autoplay muted loop playsinline preload="metadata" poster="assets/img/25a1a4_033a51e72da24d00a88b202e181a2b8cf000.jpg">
+  <video class="hero-media" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster-home.webp">
     <source src="assets/video/hero.mp4" type="video/mp4">
   </video>
   <div class="hero-inner">
     <h1 class="hero-title">Where Luxury Finance Meets Legacy</h1>
-    <p class="hero-sub">For Those Who Sail Beyond Limits</p>
+    <p class="hero-sub">For Life On The Water And The Open Road</p>
     <a class="btn btn-ghost" href="https://www.myfy.us/premier" target="_blank" rel="noopener noreferrer" aria-label="Apply in 5 Minutes (opens in a new window)">Apply in 5 Minutes</a>
   </div>
 </section>
@@ -150,21 +252,21 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
     <div class="features">
       <div class="feature">
         <div class="feature-head">
-          <img class="feat-icon" src="assets/img/icon-guidance.svg" alt="" loading="lazy" decoding="async">
+          <img class="feat-icon" src="assets/img/icon-guidance.svg" width="28" height="28" alt="" loading="lazy" decoding="async">
           <h3>Expert Guidance</h3>
         </div>
         <p class="feature-desc">Our specialists craft tailored financing strategies designed around your goals. With extensive industry insight and white-glove attention, we make even complex transactions feel effortless.</p>
       </div>
       <div class="feature">
         <div class="feature-head">
-          <img class="feat-icon" src="assets/img/icon-service.svg" alt="" loading="lazy" decoding="async">
+          <img class="feat-icon" src="assets/img/icon-service.svg" width="35" height="28" alt="" loading="lazy" decoding="async">
           <h3>Personalized Service</h3>
         </div>
         <p class="feature-desc">Experience hands-on, customer-focused support at every stage. From first conversation to final signature, your dedicated Premier team ensures a seamless and stress-free process. <a href="contact-us.html">Reach out today.</a></p>
       </div>
       <div class="feature">
         <div class="feature-head">
-          <img class="feat-icon" src="assets/img/icon-process.svg" alt="" loading="lazy" decoding="async">
+          <img class="feat-icon" src="assets/img/icon-process.svg" width="29" height="29" alt="" loading="lazy" decoding="async">
           <h3>Streamlined Process</h3>
         </div>
         <p class="feature-desc">Enjoy a simplified approach to high-end financing. Whether you prefer the speed of an intuitive <a href="https://www.myfy.us/premier" target="_blank" rel="noopener noreferrer" aria-label="Digital application (opens in a new window)">digital application</a> or the collaborative guidance of a Finance Expert, every step is engineered to give you clarity and total confidence that every detail is handled with precision and ease.</p>
@@ -180,20 +282,129 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
     <div class="testimonials">
       <div class="testimonial">
         <p class="quote">Easy smooth process with getting my loan. Customer service was friendly and very informative with any questions I had. Received my loan in a timely manner. Would highly recommend.</p>
-        <img class="mark" src="assets/img/icon-quote.svg" alt="" loading="lazy" decoding="async">
+        <img class="mark" src="assets/img/icon-quote.svg" width="21" height="15" alt="" loading="lazy" decoding="async">
         <p class="who">Jacob P.</p>
       </div>
       <div class="testimonial">
         <p class="quote">Mike made my loan easy, extremely quick and listened to my needs. Great personalized help made this as painless as spending a lot of money can be.</p>
-        <img class="mark" src="assets/img/icon-quote.svg" alt="" loading="lazy" decoding="async">
+        <img class="mark" src="assets/img/icon-quote.svg" width="21" height="15" alt="" loading="lazy" decoding="async">
         <p class="who">Michael P.</p>
       </div>
       <div class="testimonial">
         <p class="quote">The loan officer was incredible. Impeccable communication throughout the entire process. Would not have been able to do it without our loan officer. Great work ethic and very professional.</p>
-        <img class="mark" src="assets/img/icon-quote.svg" alt="" loading="lazy" decoding="async">
+        <img class="mark" src="assets/img/icon-quote.svg" width="21" height="15" alt="" loading="lazy" decoding="async">
         <p class="who">James B.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Meet Your Team</h2>
+    <hr class="divider">
+    <p class="lead">Every MyFy Premier client works with a named expert from the first conversation to the final signature. These are the people who will answer when you call.</p>
+    <!-- Photo, name and role only. Phone numbers and email addresses live on
+         contact-us.html so there is one place to update when an extension
+         changes, rather than two that can drift apart.
+         .reveal + data-reveal-index drive the staggered entrance in site.js. -->
+    <div class="officers">
+      <div class="officer reveal" data-reveal-index="0">
+        <picture><source srcset="assets/img/officer-derek-robertson.webp" type="image/webp"><img src="assets/img/officer-derek-robertson.jpg" width="400" height="400" alt="" loading="lazy" decoding="async"></picture>
+        <h3>Derek Robertson</h3>
+        <p class="role">Finance Director</p>
+      </div>
+      <div class="officer reveal" data-reveal-index="1">
+        <picture><source srcset="assets/img/officer-diane-bloodsworth.webp" type="image/webp"><img src="assets/img/officer-diane-bloodsworth.jpg" width="400" height="400" alt="" loading="lazy" decoding="async"></picture>
+        <h3>Diane Bloodsworth</h3>
+        <p class="role">Executive Finance Officer</p>
+      </div>
+      <div class="officer reveal" data-reveal-index="2">
+        <picture><source srcset="assets/img/officer-michael-doss.webp" type="image/webp"><img src="assets/img/officer-michael-doss.jpg" width="400" height="400" alt="" loading="lazy" decoding="async"></picture>
+        <h3>Michael Doss</h3>
+        <p class="role">Executive Finance Officer</p>
+      </div>
+      <div class="officer reveal" data-reveal-index="3">
+        <picture><source srcset="assets/img/officer-kristy-deboer.webp" type="image/webp"><img src="assets/img/officer-kristy-deboer.jpg" width="400" height="400" alt="" loading="lazy" decoding="async"></picture>
+        <h3>Kristy Deboer</h3>
+        <p class="role">Executive Finance Officer</p>
+      </div>
+      <div class="officer reveal" data-reveal-index="4">
+        <picture><source srcset="assets/img/officer-chelsea-wright.webp" type="image/webp"><img src="assets/img/officer-chelsea-wright.jpg" width="400" height="400" alt="" loading="lazy" decoding="async"></picture>
+        <h3>Chelsea Wright</h3>
+        <p class="role">Executive Finance Officer</p>
+      </div>
+    </div>
+    <div class="center mt-btn"><a class="btn btn-gold" href="contact-us.html">Connect with an Expert</a></div>
+  </div>
+</section>
+
+
+
+<section class="section section-tint">
+  <div class="container">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <hr class="divider">
+    <!-- Mirrored by the FAQPage JSON-LD in <head>. If you edit a question or an
+         answer here, edit it there too: search engines treat a mismatch between
+         the markup and the visible text as a reason to ignore the structured
+         data, or worse, as cloaking. -->
+    <div class="faq">
+      <details class="faq-item">
+        <summary class="faq-q"><span>Can I finance a boat or RV bought from a private seller?</span></summary>
+        <p class="faq-a">Yes. We finance private party purchases as well as dealer purchases, on both boats and RVs. A private party sale involves a little more paperwork than buying from a dealer, around title, payoff of any existing lien and the bill of sale, and your dedicated finance expert handles that with you rather than leaving it to you and the seller.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>What credit score do I need to finance a boat or RV?</span></summary>
+        <p class="faq-a">Our programs start at a minimum credit score of 550. Your score is one factor among several rather than a pass or fail on its own, and a stronger score generally earns a lower rate. All applications are subject to credit approval by participating lenders.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>How much should I expect to put down?</span></summary>
+        <p class="faq-a">Most buyers should plan on 10% to 20% down. Where you land in that range depends on the unit, the amount you are financing and your credit profile, and your finance expert will tell you what to expect before you commit to anything.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>What determines my interest rate?</span></summary>
+        <p class="faq-a">Your APR is based on your credit score, the amount financed, the size of your down payment, the age of the unit, your state of residence and the term of the loan, among other factors. Program APRs currently range from 6.74% to 19.95%.*</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>How long does the application take, and how quickly will I hear back?</span></summary>
+        <p class="faq-a">The secure online application takes about five minutes. Approvals are typically same day. If anything in your file needs a closer look, your finance expert will tell you what is outstanding rather than leaving you waiting.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>Does applying affect my credit?</span></summary>
+        <p class="faq-a">Applying is a full credit application, not an estimate. If we need to approach more than one lender to find your loan, that can result in more than one hard inquiry on your report. We work to limit how many are made.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>Which states do you lend in?</span></summary>
+        <p class="faq-a">We lend in every state except Hawaii.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>Can the loan be held in an LLC or a trust?</span></summary>
+        <p class="faq-a">Yes. Both boats and RVs can be financed in the name of an LLC or a trust, which is a common arrangement for buyers holding a vessel or coach through an entity for ownership or estate reasons.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q"><span>Do you refinance an existing boat or RV loan?</span></summary>
+        <p class="faq-a">Yes. We refinance both boat and RV loans. Refinancing is worth a conversation if your credit has improved since you bought, or if you are carrying a rate or a term that no longer suits you.</p>
+      </details>
+    </div>
+    <p class="faq-note">*Rates, terms and approval are subject to credit approval by participating lenders and the factors described in our disclosures below. Figures quoted here are not an offer of credit.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">A Company You Can Trust</h2>
+    <hr class="divider">
+    <!-- Company-level accreditations, so all four belong on the home page even
+         though NMLA and MRAA are marine bodies and are deliberately absent from
+         the RV page, which makes a product-specific claim. -->
+    <div class="trust">
+      <img src="assets/img/nmla-member.png" width="150" height="62" alt="National Marine Lenders Association" loading="lazy" decoding="async">
+      <img src="assets/img/trustpilot-reviews.png" width="150" height="70" alt="Trustpilot Reviews" loading="lazy" decoding="async">
+      <img src="assets/img/mraa-member.png" width="150" height="54" alt="MRAA &mdash; Marine Retailers Association of the Americas" loading="lazy" decoding="async">
+      <img src="assets/img/bbb-accredited-business.png" width="450" height="112" alt="BBB Accredited Business, A+ Rating" loading="lazy" decoding="async">
+    </div>
+    <div class="center mt-btn"><a class="btn btn-gold" href="contact-us.html">Connect with an Expert</a></div>
   </div>
 </section>
 
@@ -211,6 +422,16 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
           <li><a href="terms-and-conditions.html">Terms of Use</a></li>
         </ul>
       </div>
+      <div class="footer-poweredby">
+        <div class="footer-brand-group">
+          <a href="index.html" aria-label="MyFy Premier home" class="footer-logo-link"><img src="assets/img/logo-myfy.svg" width="2296" height="813" alt="" loading="lazy" decoding="async"></a>
+          <p class="footer-copy">&copy; 2026 powered by My Financing USA, delivering luxury Yacht and RV finance with expert guidance.</p>
+        </div>
+        <div class="footer-mfu-group">
+          <div class="footer-mfu-row"><span class="footer-poweredby-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" width="479" height="139" alt="" loading="lazy" decoding="async"></a></div>
+          <p class="footer-trustpilot">See our reviews on <a href="https://www.trustpilot.com/review/myfinancingusa.com" target="_blank" rel="noopener noreferrer" aria-label="Trustpilot (opens in a new window)">Trustpilot</a></p>
+        </div>
+      </div>
       <div class="footer-col footer-col-brand">
         <address>
           <a href="https://maps.app.goo.gl/JU6deSkk7jsr92vK7" target="_blank" rel="noopener noreferrer">
@@ -222,18 +443,8 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
         <p class="footer-phone"><a href="tel:+15024984212,,1000">502-498-4212 ext 1000</a></p>
       </div>
     </div>
-    <div class="footer-poweredby">
-      <div class="footer-brand-group">
-        <a href="index.html" aria-label="MyFy Premier home" class="footer-logo-link"><img src="assets/img/logo-myfy.svg" alt="" loading="lazy" decoding="async"></a>
-        <p class="footer-copy">&copy; 2026 powered by My Financing USA, delivering luxury Yacht and RV finance with expert guidance.</p>
-      </div>
-      <div class="footer-mfu-group">
-        <div class="footer-mfu-row"><span class="footer-poweredby-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" alt="" loading="lazy" decoding="async"></a></div>
-        <p class="footer-trustpilot">See our reviews on <a href="https://www.trustpilot.com/review/myfinancingusa.com" target="_blank" rel="noopener noreferrer" aria-label="Trustpilot (opens in a new window)">Trustpilot</a></p>
-      </div>
-    </div>
     <div class="footer-disclaimers">
-      <p>Program APR ranges from 5.99% to 19.95% and are based on credit score, amount financed, amount of down payment, age of unit, state of residence, and term of the loan among other factors. Applications are subject to credit approval by participating lenders. Terms and conditions, including rates, loan amounts, and repayment schedules, vary by applicant and lender and are subject to change without notice. Bailey Carrier Capital dba &ldquo;My Financing USA&rdquo; and/or its affiliates does not guarantee approval, specific loan terms, or interest rates.</p>
+      <p>Program APR ranges from 6.74% to 19.95% and are based on credit score, amount financed, amount of down payment, age of unit, state of residence, and term of the loan among other factors. Applications are subject to credit approval by participating lenders. Terms and conditions, including rates, loan amounts, and repayment schedules, vary by applicant and lender and are subject to change without notice. Bailey Carrier Capital dba &ldquo;My Financing USA&rdquo; and/or its affiliates does not guarantee approval, specific loan terms, or interest rates.</p>
       <p>**We attempt to limit the number of hard credit inquiries that are made, but if we have to go to multiple financial institutions to find your loan, this will typically result in multiple hard inquiries.</p>
     </div>
   </div>
