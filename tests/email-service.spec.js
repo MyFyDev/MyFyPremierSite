@@ -39,7 +39,7 @@ test.describe('the built site', () => {
 
   test('holds the pages, the assets and a static host\'s files, and nothing else from the repository', async () => {
     const top = fs.readdirSync(out).sort();
-    expect(top).toEqual(['404.html', '_headers', 'assets', 'contact-us.html', 'index.html', 'privacy-policy.html', 'robots.txt', 'sitemap.xml', 'terms-and-conditions.html', 'yacht-financing.html']);
+    expect(top).toEqual(['404.html', '_headers', 'assets', 'contact-us.html', 'index.html', 'privacy-policy.html', 'robots.txt', 'rv-financing.html', 'sitemap.xml', 'terms-and-conditions.html', 'thank-you.html', 'yacht-financing.html']);
     expect(fs.readFileSync(path.join(out, '_headers'), 'utf8')).toContain('X-Content-Type-Options: nosniff');
     for (const file of ['/server.js', '/.env', '/package.json', '/contact.js']) {
       expect((await fetch(BASE + file)).status).toBe(404);

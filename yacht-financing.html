@@ -25,7 +25,7 @@
    sizing are correct BEFORE site.css loads (prevents a flash of unstyled content,
    e.g. the logo rendering full-size on white). Mirrors assets/css/site.css; if you
    change the header/nav/hero/footer or the brand tokens there, update this too.
-   This block is byte-identical in all 6 pages' <head>. */
+   This block is byte-identical in all 7 pages' <head>. */
 :root{--dark:#183131;--teal:#3e7e7b;--gold:#c8a168;--gold-btn:#e5c69c;--ink:#000;--serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:'Lato',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;--maxw:1600px;--colw:91.4%;--hero-h:clamp(380px,46vw,520px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;font-size:16px;line-height:1.5;letter-spacing:.5px;overflow-x:hidden}
@@ -177,7 +177,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 
 <!--
   Header, mobile nav overlay (#mobile-overlay), and <footer class="site-footer">
-  below are intentionally byte-identical across all 6 HTML pages — this is a
+  below are intentionally byte-identical across all 7 HTML pages — this is a
   static site with no shared templates/includes, so keep them in sync by hand
   when editing. Only the per-page `aria-current="page"` attribute differs.
   Every icon/logo used anywhere on the site is its own file under assets/img/
@@ -199,6 +199,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
       <ul class="nav-links">
         <li><a href="index.html" >Home</a></li>
         <li><a href="yacht-financing.html" aria-current="page">Yacht Financing</a></li>
+        <li><a href="rv-financing.html" >RV Financing</a></li>
         <li><a href="contact-us.html" >Contact Us</a></li>
       </ul>
       <span class="nav-cta"><a class="btn-apply" href="https://www.myfy.us/premier" target="_blank" rel="noopener noreferrer" aria-label="Apply Now (opens in a new window)">Apply Now</a></span>
@@ -210,6 +211,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
 <div class="mobile-overlay" id="mobile-overlay" role="dialog" aria-modal="true" aria-label="Site navigation">
   <a href="index.html" >Home</a>
   <a href="yacht-financing.html" aria-current="page">Yacht Financing</a>
+  <a href="rv-financing.html" >RV Financing</a>
   <a href="contact-us.html" >Contact Us</a>
   <a class="btn-apply" href="https://www.myfy.us/premier" target="_blank" rel="noopener noreferrer" aria-label="Apply Now (opens in a new window)">Apply Now</a>
   <div class="mobile-powered"><div class="mobile-powered-row"><span class="mobile-powered-label">Powered by</span><a class="mfu-link" href="https://www.myfinancingusa.com/" target="_blank" rel="noopener noreferrer" aria-label="My Financing USA (opens in a new window)"><img src="assets/img/logo-mfu.svg" width="479" height="139" alt="" loading="lazy" decoding="async"></a></div><p class="mobile-powered-trustpilot">See our reviews on <a href="https://www.trustpilot.com/review/myfinancingusa.com" target="_blank" rel="noopener noreferrer" aria-label="Trustpilot (opens in a new window)">Trustpilot</a></p></div>
@@ -464,6 +466,7 @@ h1{font-size:5.25rem}h2{font-size:2.75rem}h3{font-size:1.875rem}
         <ul class="footer-nav">
           <li><a href="index.html">Home</a></li>
           <li><a href="yacht-financing.html" aria-current="page">Yacht Financing</a></li>
+          <li><a href="rv-financing.html">RV Financing</a></li>
           <li><a href="contact-us.html">Contact Us</a></li>
           <li><a href="privacy-policy.html">Privacy Policy</a></li>
           <li><a href="terms-and-conditions.html">Terms of Use</a></li>
