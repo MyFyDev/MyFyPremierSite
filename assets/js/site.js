@@ -352,7 +352,8 @@
     'First Name': { missing: 'Enter a first name.' },
     'Last Name': { missing: 'Enter a last name.' },
     'Phone': { missing: 'Enter a phone number.', format: 'Enter a valid phone number.' },
-    'email': { missing: 'Enter an email address.', format: 'Enter an email address like name@example.com.' }
+    'email': { missing: 'Enter an email address.', format: 'Enter an email address like name@example.com.' },
+    'Message': { missing: 'Enter a message.' }
   };
   var ICON = '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.5 3a6.5 6.5 0 110 13 6.5 6.5 0 010-13zm0 1a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM10 11v1H9v-1h1zm0-4v3H9V7h1z"/></svg>';
   var checked = Array.prototype.filter.call(form.elements, function (el) { return MESSAGES[el.name]; });

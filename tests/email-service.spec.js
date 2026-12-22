@@ -79,6 +79,7 @@ test.describe('the built site', () => {
     await page.getByLabel('Last Name').fill('Visitor');
     await page.locator('#f-phone').fill('5024984212');
     await page.getByLabel('Email').fill('test@example.com');
+    await page.getByLabel('Message').fill('Hello');
     await page.getByRole('button', { name: 'Request Private Consultation' }).click();
     await expect(page.locator('.form-status')).toHaveClass(/is-error/);
     await expect(page.getByLabel('First Name')).toHaveValue('Test');
