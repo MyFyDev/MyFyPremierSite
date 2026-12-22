@@ -99,9 +99,9 @@ test('required fields carry an asterisk and the phone box shows the US flag', as
     const required = await field.locator('input[required], textarea[required]').count() > 0;
     await expect(field.locator('label .req')).toHaveCount(required ? 1 : 0);
   }
-  // first name, last name, phone, email; the message is optional
-  await expect(page.locator('.contact-form .req')).toHaveCount(4);
-  await expect(page.getByLabel('Message')).not.toHaveAttribute('required', /.*/);
+  // first name, last name, phone, email, message
+  await expect(page.locator('.contact-form .req')).toHaveCount(5);
+  await expect(page.getByLabel('Message')).toHaveAttribute('required', /.*/);
   const flag = await page.locator('.phone-flag').evaluate(el => getComputedStyle(el).backgroundImage);
   expect(flag).toContain('flag-us.svg');
   const response = await page.request.get('/assets/img/flag-us.svg');
@@ -210,10 +210,9 @@ test.describe('field problems', () => {
     await page.getByRole('button', { name: 'Request Private Consultation' }).click();
 
     await expect(errors(page)).toHaveText([
-      'Enter a first name.', 'Enter a last name.', 'Enter a phone number.', 'Enter an email address.'
+      'Enter a first name.', 'Enter a last name.', 'Enter a phone number.', 'Enter an email address.', 'Enter a message.'
     ]);
-    // the message is optional: no report, no red
-    await expect(page.locator('.field', { has: page.getByLabel('Message') })).not.toHaveClass(/is-invalid/);
+    await expect(page.locator('.field', { has: page.getByLabel('Message') })).toHaveClass(/is-invalid/);
     const first = page.getByLabel('First Name');
     await expect(first).toBeFocused();
     await expect(first).toHaveAttribute('aria-invalid', 'true');
@@ -226,7 +225,7 @@ test.describe('field problems', () => {
 
     // a report goes away as soon as its field is right
     await first.fill('Test');
-    await expect(errors(page)).toHaveCount(3);
+    await expect(errors(page)).toHaveCount(4);
     await expect(first).not.toHaveAttribute('aria-invalid', /.*/);
   });
 
@@ -254,21 +253,32 @@ test.describe('field problems', () => {
     await page.getByLabel('Email').fill('nope');
     await page.getByRole('button', { name: 'Request Private Consultation' }).click();
     await expect(errors(page)).toHaveText([
-      'Enter a first name.', 'Enter a last name.', 'Enter a phone number.', 'Enter an email address like name@example.com.'
+      'Enter a first name.', 'Enter a last name.', 'Enter a phone number.', 'Enter an email address like name@example.com.', 'Enter a message.'
     ]);
   });
 
-  test('a form with a badly formatted field is not sent; a form with no message is', async ({ page }) => {
+  test('a form with a badly formatted field, or with no message, is not sent', async ({ page }) => {
     let requests = 0;
     await page.route(ENDPOINT, route => { requests++; return route.fulfill({ json: { success: true } }); });
     await fill(page);
     await page.getByLabel('Message').fill('');
     await page.getByLabel('Email').fill('nope');
     await page.getByRole('button', { name: 'Request Private Consultation' }).click();
-    await expect(errors(page)).toHaveText(['Enter an email address like name@example.com.']);
+    await expect(errors(page)).toHaveText(['Enter an email address like name@example.com.', 'Enter a message.']);
     expect(requests).toBe(0);
 
     await page.getByLabel('Email').fill('test@example.com');
+    await page.getByRole('button', { name: 'Request Private Consultation' }).click();
+    await expect(errors(page)).toHaveText(['Enter a message.']);
+    expect(requests).toBe(0);
+
+    // spaces alone are not a message
+    await page.getByLabel('Message').fill('   ');
+    await page.getByRole('button', { name: 'Request Private Consultation' }).click();
+    await expect(errors(page)).toHaveText(['Enter a message.']);
+    expect(requests).toBe(0);
+
+    await page.getByLabel('Message').fill('Hello');
     await page.getByRole('button', { name: 'Request Private Consultation' }).click();
     await expect(page.locator('.form-status')).toContainText('Thank you');
     expect(requests).toBe(1);

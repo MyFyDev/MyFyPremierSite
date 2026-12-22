@@ -91,10 +91,10 @@ test.describe('the contact endpoint', () => {
     expect(received).toHaveLength(0);
   });
 
-  test('the message is optional: without one the email has no Message row', async () => {
-    expect((await post({ ...good, Message: '' })).status).toBe(200);
-    expect(received[0].message.content[0].value).not.toContain('Message');
-    received.length = 0;
+  test('the message is required: without one nothing is sent', async () => {
+    expect((await post({ ...good, Message: '' })).status).toBe(400);
+    expect((await post({ ...good, Message: '   ' })).status).toBe(400);
+    expect(received).toHaveLength(0);
   });
 
   test('another country\'s number is accepted with its code, and an unknown code refused', async () => {
